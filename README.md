@@ -1,0 +1,65 @@
+# Brain bleed detection on CT
+
+A ResNet-50 reads each slice of a head CT scan and gives six probabilities: whether there is any bleeding inside the skull, and whether it is each of five types (epidural, intraparenchymal, intraventricular, subarachnoid, subdural). It is trained and tested on patients from the RSNA Intracranial Hemorrhage Detection dataset.
+
+> [!NOTE]
+> This is a personal learning project covering coding, data and machine learning. It is a learning project, not a medical device. No scan images are shown here or stored in this repository, because the dataset's licence forbids sharing any part of it.
+
+## The question
+
+Bleeds can be faint, so a common recipe stacks three contrast settings of the same slice (a brain window, a blood window and a soft-tissue window) as the three colour channels a pretrained network expects. This project asks whether that actually helps. I train the same network on the three windows and on the brain window alone, three times each, and compare them on patients neither model has seen.
+
+## How it is tested
+
+- Patients are split 70/15/15 into training, validation and test sets, using the PatientID stored in each scan. No patient appears in two sets, because neighbouring slices of one scan are nearly identical.
+- The test patients are scored once, after training ends.
+- Each output gets its own log loss and AUC. Most slices have no bleed, so accuracy would look high even for a useless model.
+- Every log loss is shown next to a baseline that always predicts how common that output was in training. A model has to beat it to be learning anything.
+- Results are the mean ± sd over 3 seeds, with 95% intervals from resampling whole test patients.
+
+## Results
+
+Pending. The model has not been trained on the real data yet. This section will hold the numbers from `results.md`, the AUC chart and an honest answer to the question, including if there is no difference.
+
+## Run it
+
+1. Accept the competition rules at kaggle.com/c/rsna-intracranial-hemorrhage-detection.
+2. On the competition page, start a new private notebook, paste in `kaggle/prepare_subset.py` and choose Save Version, then Save & Run All. It reads every scan header, picks 2,000 patients at random (seed 0) and converts their slices to 256 × 256 Hounsfield-unit arrays.
+3. Download `subset.zip` from the notebook's Output tab and unzip it into `data/subset/`. Keep it private.
+4. Install Python 3.13, then the GPU build of torch (see the comment in `requirements.txt`), then `pip install -r requirements.txt`.
+5. Train and score the six models, then summarise:
+
+```
+python run_experiments.py --data data/subset --out runs/<date>
+python summarize.py runs/<date>
+```
+
+6. Optional: browse the test scans and the model's scores on your own computer with `streamlit run explorer.py`. It is never deployed.
+
+Tests: `python -m pytest` (they run on small synthetic scans, so no data is needed).
+
+## Code layout
+
+| Path | What it does |
+|---|---|
+| `kaggle/prepare_subset.py` | Runs on Kaggle: label pivot, header read, patient sample, conversion to Hounsfield units |
+| `bleedct/data.py` | Label pivot, Hounsfield units, contrast windows, the two input modes, patient split |
+| `bleedct/dataset.py` | Slice index and the PyTorch dataset with light augmentation |
+| `bleedct/model.py`, `bleedct/train.py` | ResNet-50 with six outputs, training with mixed precision, best epoch by validation log loss |
+| `bleedct/metrics.py` | Per-output log loss and AUC, the competition's weighted log loss, the prevalence baseline, patient bootstrap |
+| `run_experiments.py`, `summarize.py`, `bleedct/plots.py` | The six runs, then the results tables and charts |
+| `explorer.py` | Local slice viewer |
+
+## Limitations
+
+- It uses 2,000 patients chosen at random, a fraction of the full training set. Epidural bleeds are rare, so that output has few test examples and wide intervals.
+- Each slice is judged on its own. Radiologists, and the stronger competition entries, use the slices around it.
+- The labels are per slice from one dataset collected at four institutions. Scores here say nothing about other scanners or hospitals.
+
+## Data and citation
+
+Data: RSNA Intracranial Hemorrhage Detection (RSNA, ASNR and MD.ai, 2019), used under its non-commercial licence. See [DATA-LICENCES.md](DATA-LICENCES.md).
+
+Flanders AE, Prevedello LM, Shih G, et al. Construction of a Machine Learning Dataset through Collaboration: The RSNA 2019 Brain CT Hemorrhage Challenge. *Radiology: Artificial Intelligence* 2020;2(3):e190211. https://doi.org/10.1148/ryai.2020190211
+
+Code: MIT, see [LICENSE](LICENSE).
