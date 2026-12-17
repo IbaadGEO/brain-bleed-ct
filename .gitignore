@@ -10,3 +10,4 @@ runs/**/checkpoints/
 metadata.csv
 labels.csv
 graphify-out/
+*.zip

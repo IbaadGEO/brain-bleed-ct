@@ -89,7 +89,7 @@ h1 { text-transform: uppercase; letter-spacing: .1em; }
     cols = st.columns(3)
     for col, (name, (level, width)) in zip(cols, WINDOWS.items()):
         col.image(window(hu, level, width), caption=f"{WINDOW_NAMES[name]} (level {level}, width {width} HU)",
-                  use_container_width=True, clamp=True)
+                  width="stretch", clamp=True)
 
     table = pd.DataFrame({"Model probability": preds.loc[image].map("{:.3f}".format),
                           "Radiologist label": truth.loc[image].map({1: "yes", 0: "no"})})
