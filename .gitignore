@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+runs/**/checkpoints/
+*.npy
+*.npz
+*.dcm
+*.pt
+metadata.csv
+labels.csv
+graphify-out/
