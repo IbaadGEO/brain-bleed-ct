@@ -24,7 +24,7 @@ import torch.nn.functional as F
 SUBTYPES = ["any", "epidural", "intraparenchymal", "intraventricular", "subarachnoid", "subdural"]
 HU_MIN, HU_MAX = -1024, 3071
 SIZE = 256
-KAGGLE_DATA = Path("/kaggle/input/rsna-intracranial-hemorrhage-detection/rsna-intracranial-hemorrhage-detection")
+KAGGLE_INPUT = Path("/kaggle/input")
 KAGGLE_OUT = Path("/kaggle/working")
 
 
@@ -74,6 +74,17 @@ def read_headers(dcm_dir: Path, workers: int = 1):
     return pd.DataFrame(good), len(rows) - len(good)
 
 
+def find_data(root: Path = KAGGLE_INPUT):
+    """Folder holding stage_2_train.csv; Kaggle has mounted competition data at different depths."""
+    if not Path(root).is_dir():
+        return None
+    for pattern in ("stage_2_train.csv", "*/stage_2_train.csv", "*/*/stage_2_train.csv", "*/*/*/stage_2_train.csv"):
+        hits = sorted(Path(root).glob(pattern))
+        if hits:
+            return hits[0].parent
+    return None
+
+
 def pick_patients(meta: pd.DataFrame, n: int, seed: int) -> list[str]:
     patients = sorted(meta["patient"].unique())
     return sorted(random.Random(seed).sample(patients, min(n, len(patients))))
@@ -97,7 +108,7 @@ def _convert(job):
         return False
 
 
-def main(competition_dir=KAGGLE_DATA, out_dir=KAGGLE_OUT, n_patients=2000, seed=0, workers=1):
+def main(competition_dir, out_dir=KAGGLE_OUT, n_patients=2000, seed=0, workers=1):
     competition_dir, out_dir = Path(competition_dir), Path(out_dir)
     raw = pd.read_csv(competition_dir / "stage_2_train.csv")
     labels = pivot_labels(raw)
@@ -125,8 +136,12 @@ def main(competition_dir=KAGGLE_DATA, out_dir=KAGGLE_OUT, n_patients=2000, seed=
 
 
 if __name__ == "__main__" or "ipykernel" in sys.modules:
-    if KAGGLE_DATA.exists():
-        main(workers=os.cpu_count() or 1)
+    if KAGGLE_INPUT.exists():
+        data = find_data()
+        if data is None:
+            raise FileNotFoundError("stage_2_train.csv not found under /kaggle/input: attach the competition data")
+        print(f"competition data: {data}")
+        main(data, workers=os.cpu_count() or 1)
         with zipfile.ZipFile(KAGGLE_OUT / "subset.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for f in [KAGGLE_OUT / "labels.csv", KAGGLE_OUT / "metadata.csv", *(KAGGLE_OUT / "slices").rglob("*.npy")]:
                 z.write(f, f.relative_to(KAGGLE_OUT))

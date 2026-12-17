@@ -72,3 +72,11 @@ def test_fix_pixel_repr_unwraps():
     assert fixed.tolist() == [1000, 1024, 0, 104]
     same, i2 = prep.fix_pixel_repr(px, 1, -1024.0)
     assert i2 == -1024.0 and same is px
+
+
+def test_find_data_searches_nested_mounts(tmp_path):
+    nested = tmp_path / "competitions" / "rsna" / "rsna-inner"
+    nested.mkdir(parents=True)
+    (nested / "stage_2_train.csv").write_text("ID,Label\n")
+    assert prep.find_data(tmp_path) == nested
+    assert prep.find_data(tmp_path / "competitions" / "rsna" / "rsna-inner" / "missing") is None
