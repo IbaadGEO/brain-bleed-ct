@@ -11,6 +11,7 @@ import os
 import random
 import shutil
 import sys
+import warnings
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -56,7 +57,8 @@ def fix_pixel_repr(pixels: np.ndarray, pixel_repr: int, intercept: float):
 
 def _header(path: Path):
     try:
-        d = pydicom.dcmread(path, stop_before_pixels=True)
+        d = pydicom.dcmread(path, stop_before_pixels=True,
+                            specific_tags=["PatientID", "StudyInstanceUID", "ImagePositionPatient"])
         return {"image": path.stem, "patient": d.PatientID, "study": d.StudyInstanceUID,
                 "z": float(d.ImagePositionPatient[2])}
     except Exception:
@@ -146,6 +148,8 @@ if __name__ == "__main__" or "ipykernel" in sys.modules:
         if data is None:
             raise FileNotFoundError("stage_2_train.csv not found under /kaggle/input: attach the competition data")
         print(f"competition data: {data}")
+        # RSNA study IDs are not valid DICOM UIDs; pydicom warns once per file and floods the log
+        warnings.filterwarnings("ignore", module="pydicom")
         torch.set_num_threads(1)
         main(data, workers=16)
         with zipfile.ZipFile(KAGGLE_OUT / "subset.zip", "w", zipfile.ZIP_DEFLATED) as z:
