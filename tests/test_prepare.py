@@ -80,3 +80,14 @@ def test_find_data_searches_nested_mounts(tmp_path):
     (nested / "stage_2_train.csv").write_text("ID,Label\n")
     assert prep.find_data(tmp_path) == nested
     assert prep.find_data(tmp_path / "competitions" / "rsna" / "rsna-inner" / "missing") is None
+
+
+def test_threaded_paths_match_serial(tmp_path, capsys):
+    comp = _competition(tmp_path, n_patients=3)
+    serial, _ = prep.read_headers(comp / "stage_2_train", workers=1)
+    threaded, _ = prep.read_headers(comp / "stage_2_train", workers=4, progress_every=2)
+    pd.testing.assert_frame_equal(serial, threaded)
+    assert "headers 2/" in capsys.readouterr().out
+    out = tmp_path / "out"
+    prep.main(comp, out, n_patients=2, seed=0, workers=4)
+    assert len(list((out / "slices").rglob("*.npy"))) == 4

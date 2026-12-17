@@ -12,7 +12,7 @@ import random
 import shutil
 import sys
 import zipfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -63,13 +63,22 @@ def _header(path: Path):
         return None
 
 
-def read_headers(dcm_dir: Path, workers: int = 1):
+def _run(fn, items, workers: int, label: str, progress_every: int):
+    """Map fn over items with threads (file reads are I/O-bound; worker processes forked after
+    importing torch can deadlock), printing progress so a slow run is visible."""
+    out = []
+    with ThreadPoolExecutor(max(1, workers)) as ex:
+        for i, r in enumerate(ex.map(fn, items), 1):
+            out.append(r)
+            if i % progress_every == 0:
+                print(f"{label} {i}/{len(items)}", flush=True)
+    return out
+
+
+def read_headers(dcm_dir: Path, workers: int = 1, progress_every: int = 50_000):
     paths = sorted(Path(dcm_dir).glob("*.dcm"))
-    if workers > 1:
-        with ProcessPoolExecutor(workers) as ex:
-            rows = list(ex.map(_header, paths, chunksize=512))
-    else:
-        rows = [_header(p) for p in paths]
+    print(f"found {len(paths)} scan files", flush=True)
+    rows = _run(_header, paths, workers, "headers", progress_every)
     good = [r for r in rows if r is not None]
     return pd.DataFrame(good), len(rows) - len(good)
 
@@ -122,11 +131,7 @@ def main(competition_dir, out_dir=KAGGLE_OUT, n_patients=2000, seed=0, workers=1
 
     jobs = [(competition_dir / "stage_2_train" / f"{r.image}.dcm", out_dir / "slices" / r.study / f"{r.image}.npy")
             for r in sub.itertuples()]
-    if workers > 1:
-        with ProcessPoolExecutor(workers) as ex:
-            ok = list(ex.map(_convert, jobs, chunksize=64))
-    else:
-        ok = [_convert(j) for j in jobs]
+    ok = _run(_convert, jobs, workers, "converted", 5_000)
     sub = sub[np.array(ok, dtype=bool)] if len(sub) else sub
     print(f"patients {len(chosen)}, slices converted {sum(ok)}, failed {len(ok) - sum(ok)}")
 
@@ -141,7 +146,8 @@ if __name__ == "__main__" or "ipykernel" in sys.modules:
         if data is None:
             raise FileNotFoundError("stage_2_train.csv not found under /kaggle/input: attach the competition data")
         print(f"competition data: {data}")
-        main(data, workers=os.cpu_count() or 1)
+        torch.set_num_threads(1)
+        main(data, workers=16)
         with zipfile.ZipFile(KAGGLE_OUT / "subset.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for f in [KAGGLE_OUT / "labels.csv", KAGGLE_OUT / "metadata.csv", *(KAGGLE_OUT / "slices").rglob("*.npy")]:
                 z.write(f, f.relative_to(KAGGLE_OUT))
