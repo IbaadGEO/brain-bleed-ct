@@ -27,3 +27,14 @@ def test_summarize_synthetic(tmp_path):
     assert all(t in text for t in SUBTYPES) and "± " in text
     for png in ("auc_by_subtype.png", "roc_three.png", "calibration_any.png"):
         assert (tmp_path / png).stat().st_size > 0
+
+
+def test_roc_gives_each_output_its_own_colour(tmp_path, monkeypatch):
+    from bleedct import plots
+    figs = []
+    monkeypatch.setattr(plots.plt, "close", figs.append)
+    rng = np.random.default_rng(0)
+    y = (rng.random((40, 6)) < 0.5).astype(int)
+    plots.roc_curves(y, rng.random((40, 6)), tmp_path / "roc.png", "t")
+    colours = [line.get_color() for line in figs[0].axes[0].lines[:6]]
+    assert len(set(colours)) == 6

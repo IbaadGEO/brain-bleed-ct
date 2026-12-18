@@ -12,6 +12,8 @@ from bleedct.data import SUBTYPES  # noqa: E402
 
 STYLE = Path(__file__).parents[1] / "observatory.mplstyle"
 LABELS = {"three": "Three windows", "brain": "Brain window only"}
+# one colour per output; the style cycle has only four
+COLOURS = dict(zip(SUBTYPES, ["#e8e4da", "#cc79a7", "#56b4e9", "#56c7b8", "#f2c94c", "#d55e00"]))
 
 
 def _style():
@@ -43,7 +45,7 @@ def roc_curves(y: np.ndarray, p: np.ndarray, out: Path, title: str):
     for k, name in enumerate(SUBTYPES):
         if 0 < y[:, k].sum() < len(y):
             fpr, tpr, _ = roc_curve(y[:, k], p[:, k])
-            ax.plot(fpr, tpr, label=name)
+            ax.plot(fpr, tpr, label=name, color=COLOURS[name])
     ax.plot([0, 1], [0, 1], ls=":", c="0.5")
     ax.set_xlabel("False positive rate")
     ax.set_ylabel("True positive rate")
