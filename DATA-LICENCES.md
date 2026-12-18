@@ -8,6 +8,7 @@ The MIT licence in `LICENSE` covers the code only. The scans and labels come fro
 | The 2,000-patient subset made by `kaggle/prepare_subset.py` (`data/subset/`) | Not included (git-ignored) | Same as above. It is a converted copy of part of the data, so it stays on the computer that made it |
 | Trained model weights and test predictions (`runs/*/checkpoints/`, `runs/*/test_preds.npz`) | Not included (git-ignored) | Not published, to stay clearly inside the no-redistribution term |
 | Results tables and charts (`results.md` and the `.png` charts) | Included | Summary numbers computed from the data. No scan images appear in them |
+| README graphics in `docs/media/` (banner, figures strip, pipeline diagram) | Included | Drawn by this project from the window formula and the summary numbers. No scan data is used |
 | Fonts in `static/fonts/` | Included | SIL Open Font License 1.1 (licence files alongside) |
 
 ## Citation
