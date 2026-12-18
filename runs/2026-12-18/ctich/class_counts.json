@@ -1,0 +1,32 @@
+{
+  "train": {
+    "any": 8457,
+    "epidural": 332,
+    "intraparenchymal": 2748,
+    "intraventricular": 1814,
+    "subarachnoid": 2772,
+    "subdural": 3968,
+    "slices": 56717,
+    "patients": 1400
+  },
+  "val": {
+    "any": 1799,
+    "epidural": 71,
+    "intraparenchymal": 490,
+    "intraventricular": 402,
+    "subarachnoid": 590,
+    "subdural": 762,
+    "slices": 12568,
+    "patients": 300
+  },
+  "test": {
+    "patients": 75,
+    "slices": 2814,
+    "any": 318,
+    "epidural": 173,
+    "intraparenchymal": 73,
+    "intraventricular": 24,
+    "subarachnoid": 18,
+    "subdural": 56
+  }
+}

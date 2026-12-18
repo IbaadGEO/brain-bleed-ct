@@ -4,14 +4,14 @@
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-f2c94c?style=flat-square&labelColor=161c22) ![PyTorch 2.14](https://img.shields.io/badge/PyTorch-2.14-f2c94c?style=flat-square&labelColor=161c22) ![ResNet-50](https://img.shields.io/badge/model-ResNet--50-56c7b8?style=flat-square&labelColor=161c22) ![Streamlit 1.68](https://img.shields.io/badge/Streamlit-1.68-f2c94c?style=flat-square&labelColor=161c22) [![Data: RSNA ICH, non-commercial](https://img.shields.io/badge/data-RSNA_ICH_non--commercial-8b949a?style=flat-square&labelColor=161c22)](DATA-LICENCES.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-8b949a?style=flat-square&labelColor=161c22)](LICENSE)
 
-**[The question](#the-question)** · **[Results](#results)** · **[Charts](#charts)** · **[The explorer](#the-explorer)** · **[Run it](#run-it)**
+**[The question](#the-question)** · **[Results](#results)** · **[Another hospital](#tested-on-another-hospital)** · **[Charts](#charts)** · **[The explorer](#the-explorer)** · **[Run it](#run-it)**
 
 <img src="docs/media/glance.svg" width="100%" alt="At a glance: 300 unseen test patients (12,173 slices); AUC 0.966 for any bleed with three windows over 2 seeds; weighted log loss 0.0951 for three windows against 0.0991 for the brain window only; only 42 epidural test slices, with an AUC interval of 0.45 to 0.97.">
 
 </div>
 
 > [!NOTE]
-> This is a personal learning project covering coding, data and machine learning, not commissioned research or a professional study. It is **not a medical device**. I used the RSNA Intracranial Hemorrhage Detection dataset under its non-commercial licence, which forbids sharing any part of the data. So this page has no scan images, screenshots or videos of scans. Every number and chart can be traced to the code and outputs in this repository.
+> This is a personal learning project covering coding, data and machine learning, not commissioned research or a professional study. It is **not a medical device**. I used the RSNA Intracranial Hemorrhage Detection dataset under its non-commercial licence, which forbids sharing any part of the data. So this page has no scan images, screenshots or videos of scans. A second, external test set (CT-ICH from PhysioNet) is used under its restricted-data licence, and none of it is shared either. Every number and chart can be traced to the code and outputs in this repository.
 
 <div align="center">
 
@@ -88,6 +88,35 @@ Every output beats its baseline. For any bleed, log loss falls from 0.427 for th
 
 </div>
 
+## Tested on another hospital
+
+The same four trained models, with no retraining, were run on CT-ICH: head CT scans of 75 patients with head injuries, taken in 2018 at Al Hilla Teaching Hospital in Iraq and labelled slice by slice by two radiologists (Hssayeni et al., 2020). That is 2,814 slices, 318 with a bleed. None of these patients, scanners or radiologists were in the RSNA data.
+
+Values are AUC on these unseen (test) patients, mean ± sd across 2 seeds, with 95% patient-bootstrap intervals in brackets. Full counts and log losses are in [runs/2026-12-18/ctich/results.md](runs/2026-12-18/ctich/results.md).
+
+| Output | Positives | Three windows | Brain window only | Three windows on RSNA test |
+|---|---|---|---|---|
+| Any bleed | 318 | 0.967 ± 0.003 [0.956, 0.979] | 0.960 ± 0.000 [0.943, 0.974] | 0.966 |
+| Epidural | 173 | 0.941 ± 0.017 [0.905, 0.951] | 0.905 ± 0.016 [0.860, 0.926] | 0.814 |
+| Intraparenchymal | 73 | 0.945 ± 0.001 [0.900, 0.973] | 0.949 ± 0.001 [0.912, 0.977] | 0.979 |
+| Intraventricular | 24 | 0.989 ± 0.003 [0.973, 0.999] | 0.982 ± 0.011 [0.941, 0.999] | 0.985 |
+| Subarachnoid | 18 | 0.940 ± 0.008 [0.898, 0.975] | 0.943 ± 0.008 [0.889, 0.969] | 0.960 |
+| Subdural | 56 | 0.959 ± 0.001 [0.872, 0.990] | 0.935 ± 0.010 [0.834, 0.985] | 0.940 |
+
+> [!IMPORTANT]
+> **The models still rank slices well at a new hospital, but their probabilities run too high.** Any-bleed AUC (0.967) matches the RSNA test set. Epidural bleeds, common after head injury, make up 173 slices here against 42 in the RSNA test set, and their AUC is higher. But of the slices given a bleed probability between 0.5 and 0.8, only about 15–45% actually bled. For subarachnoid and subdural bleeds the log loss is worse than always guessing the training rate, so the probabilities would need recalibrating before anyone used them here.
+
+The weighted log loss rises from 0.0951 on the RSNA test set to 0.1318 here for three windows, and from 0.0991 to 0.1512 for the brain window alone. Three windows scored higher on four of the six outputs (any bleed, epidural, intraventricular and subdural), but every gap still sits inside overlapping intervals. Subarachnoid and intraventricular have fewer than 25 positive slices each, so their scores rest on a handful of patients.
+
+<details>
+<summary><b>Show the calibration chart for this hospital</b></summary>
+
+<img src="runs/2026-12-18/ctich/calibration_any.png" width="60%" alt="Calibration chart for any bleed on the CT-ICH patients: mean predicted probability against the observed rate in ten bins, for both inputs. Both lines fall well below the diagonal between 0.4 and 0.9, meeting it again near 1.">
+
+<sub>Mean predicted any-bleed probability against the observed rate in ten bins, on the CT-ICH patients. Both inputs fall well below the diagonal in the middle range, where the model says "bleed" far more often than there is one. Drawn by `summarize.py` from predictions only, with no scan pixels.</sub>
+
+</details>
+
 ## Charts
 
 <details>
@@ -132,8 +161,10 @@ There are no screenshots here: every view shows scan pixels, which the licence d
 | Log loss, AUC, weighted log loss and baselines | Computed against the radiologists' labels | `bleedct/metrics.py` |
 | Confidence intervals | Estimated (patient bootstrap) | `bleedct/metrics.py` |
 | Banner window curves | Drawn from the window formula, no data | this project |
+| External test scans (NIfTI) and slice labels | Observed (75 patients, one hospital in Iraq) and reported (two radiologists) | Hssayeni et al. (2020) |
+| Conversion of the external scans to the same 256 × 256 Hounsfield-unit slices | Derived by this project | `prepare_ctich.py` |
 
-All scans and labels are from the RSNA Intracranial Hemorrhage Detection dataset (RSNA, ASNR and MD.ai, 2019), used under its non-commercial licence. None of the data, the converted subset or the trained weights is in this repository; see [DATA-LICENCES.md](DATA-LICENCES.md). README media are this project's own charts, diagrams and animations, exported as PNG, SVG and animated WebP. No figures or outputs from other authors are reproduced.
+All scans and labels are from the RSNA Intracranial Hemorrhage Detection dataset (RSNA, ASNR and MD.ai, 2019), used under its non-commercial licence. The external test scans and labels are from CT-ICH (Hssayeni, 2020) on PhysioNet, used under the PhysioNet Restricted Health Data License 1.5.0. None of the data, the converted subset or the trained weights is in this repository; see [DATA-LICENCES.md](DATA-LICENCES.md). README media are this project's own charts, diagrams and animations, exported as PNG, SVG and animated WebP. No figures or outputs from other authors are reproduced.
 
 Fonts are stored in `static/fonts/`, each with its SIL Open Font License 1.1 file: [Manrope](https://github.com/sharanda/manrope) (The Manrope Project Authors), [Barlow Semi Condensed](https://github.com/jpt/barlow) (The Barlow Project Authors) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (The JetBrains Mono Project Authors). The banner and figures strip embed Barlow Semi Condensed and JetBrains Mono.
 
@@ -167,7 +198,7 @@ python -m venv .venv
 ### Train and evaluate
 
 ```bash
-.venv/Scripts/python -m pytest                                                       # 30 unit tests, no data needed
+.venv/Scripts/python -m pytest                                                       # 32 unit tests, no data needed
 .venv/Scripts/python run_experiments.py --data data/subset --out runs/my_run --seeds 0 1 --epochs 3
 .venv/Scripts/python summarize.py runs/my_run                                        # writes results.md and the charts
 ```
@@ -182,6 +213,16 @@ The published results used `--seeds 0 1 --epochs 3`, about an hour on an RTX 306
 
 It reads `data/subset` and the newest folder in `runs/`. Pass `-- DATA_DIR RUN_DIR` to choose others.
 
+### Test on another hospital
+
+CT-ICH needs a free PhysioNet account and a signed data use agreement at physionet.org/content/ct-ich/. Unzip the download anywhere outside the repository, then:
+
+```bash
+.venv/Scripts/python prepare_ctich.py CT_ICH_DIR data/ctich         # same 256 × 256 Hounsfield-unit slices as the RSNA subset
+.venv/Scripts/python external_test.py runs/my_run data/ctich ctich   # every trained model, no retraining
+.venv/Scripts/python summarize.py runs/my_run/ctich
+```
+
 ### Code layout
 
 | Path | Role |
@@ -192,6 +233,7 @@ It reads `data/subset` and the newest folder in `runs/`. Pass `-- DATA_DIR RUN_D
 | `bleedct/model.py`, `bleedct/train.py` | ResNet-50 with six outputs, mixed-precision training, best epoch by validation log loss |
 | `bleedct/metrics.py` | log loss and AUC for each output, weighted log loss, prevalence baseline, patient bootstrap |
 | `bleedct/plots.py`, `observatory.mplstyle` | results charts and their style |
+| `prepare_ctich.py`, `external_test.py` | conversion of the CT-ICH scans, and scoring trained models on them |
 | `run_experiments.py`, `summarize.py`, `progress.py`, `explorer.py` | entry points |
 
 ### Limitations
@@ -199,7 +241,7 @@ It reads `data/subset` and the newest folder in `runs/`. Pass `-- DATA_DIR RUN_D
 - It uses 2,000 patients chosen at random, a fraction of the released training set. Epidural bleeds are rare, so that output has few test examples and wide intervals.
 - Training was cut to 3 epochs and 2 seeds. Validation loss was still falling, and 2 seeds give only a rough idea of the spread.
 - Each slice is judged on its own. Radiologists, and the stronger competition entries, use the slices around it.
-- The labels come from one dataset collected at three institutions. Scores here say nothing about other scanners or hospitals.
+- Training used one dataset collected at three institutions. The external test adds one more hospital (75 patients), which shows ranking holds up there but probabilities run too high. It says nothing about other hospitals.
 
 </details>
 
@@ -207,11 +249,11 @@ It reads `data/subset` and the newest folder in `runs/`. Pass `-- DATA_DIR RUN_D
 <summary><b>Built with</b></summary>
 
 - Model and training: Python 3.13, PyTorch 2.14 (CUDA 12.6) and torchvision 0.29 for the ImageNet-pretrained ResNet-50, with mixed precision.
-- Data: pydicom 3.0 reads the DICOM headers and pixels on Kaggle; NumPy and pandas handle the arrays and labels.
+- Data: pydicom 3.0 reads the DICOM headers and pixels on Kaggle; nibabel 5.5 reads the CT-ICH NIfTI scans; NumPy and pandas handle the arrays and labels.
 - Evaluation and plots: scikit-learn for AUC and the patient split, project-specific log loss and patient bootstrap, matplotlib with `observatory.mplstyle`.
 - Explorer: Streamlit 1.68 with `.streamlit/config.toml` and the self-hosted fonts.
 - README graphics: SVG banner, figures strip and pipeline diagram drawn in Python with embedded fonts; animations drawn with matplotlib and saved as animated WebP with Pillow.
-- Tests: 30 pytest tests on small synthetic scans, covering the label pivot, Hounsfield units, windows, the patient split, metrics, training, the results summary, the progress bar and the explorer.
+- Tests: 32 pytest tests on small synthetic scans, covering the label pivot, Hounsfield units, windows, the patient split, metrics, training, the results summary, the progress bar and the explorer.
 
 </details>
 
@@ -222,10 +264,13 @@ It reads `data/subset` and the newest folder in `runs/`. Pass `-- DATA_DIR RUN_D
 
 - Flanders, A.E., Prevedello, L.M., Shih, G., Halabi, S.S., Kalpathy-Cramer, J., Ball, R., Mongan, J.T., Stein, A., Kitamura, F.C., Lungren, M.P., Choudhary, G., Cala, L., Coelho, L., Mogensen, M., Morón, F., Miller, E., Ikuta, I., Zohrabian, V., McDonnell, O., Lincoln, C., Shah, L., Joyner, D., Agarwal, A., Lee, R.K. and Nath, J. (2020) 'Construction of a machine learning dataset through collaboration: the RSNA 2019 Brain CT Hemorrhage Challenge', *Radiology: Artificial Intelligence*, 2(3), e190211. doi:10.1148/ryai.2020190211.
 - He, K., Zhang, X., Ren, S. and Sun, J. (2016) 'Deep residual learning for image recognition', *2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, pp. 770–778. doi:10.1109/CVPR.2016.90.
+- Hssayeni, M.D., Croock, M.S., Salman, A.D., Al-khafaji, H.F., Yahya, Z.A. and Ghoraani, B. (2020) 'Intracranial hemorrhage segmentation using a deep convolutional model', *Data*, 5(1), 14. doi:10.3390/data5010014.
 
 **Data**
 
 - RSNA, ASNR and MD.ai (2019) *RSNA Intracranial Hemorrhage Detection*. Kaggle. kaggle.com/c/rsna-intracranial-hemorrhage-detection.
+- Hssayeni, M. (2020) *Computed Tomography Images for Intracranial Hemorrhage Detection and Segmentation* (version 1.3.1). PhysioNet. doi:10.13026/4nae-zg36.
+- Goldberger, A.L., Amaral, L.A.N., Glass, L., Hausdorff, J.M., Ivanov, P.Ch., Mark, R.G., Mietus, J.E., Moody, G.B., Peng, C.-K. and Stanley, H.E. (2000) 'PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals', *Circulation*, 101(23), pp. e215–e220. doi:10.1161/01.CIR.101.23.e215.
 
 **Software**
 
@@ -238,4 +283,4 @@ Accessed 18 December 2026.
 
 ## Licence
 
-Code: [MIT](LICENSE). Fonts in `static/fonts/`: SIL Open Font License 1.1. The RSNA scans and labels stay under the dataset's non-commercial licence and are not included; see [DATA-LICENCES.md](DATA-LICENCES.md). Charts in `runs/` and graphics in `docs/media/` are this project's own and show no scan pixels.
+Code: [MIT](LICENSE). Fonts in `static/fonts/`: SIL Open Font License 1.1. The RSNA scans and labels stay under the dataset's non-commercial licence, and the CT-ICH scans and labels under the PhysioNet Restricted Health Data License 1.5.0. Neither is included; see [DATA-LICENCES.md](DATA-LICENCES.md). Charts in `runs/` and graphics in `docs/media/` are this project's own and show no scan pixels.

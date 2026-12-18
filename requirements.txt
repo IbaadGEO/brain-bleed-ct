@@ -11,3 +11,4 @@ scikit-learn==1.10.0
 matplotlib==3.11.2
 streamlit==1.68.0
 pytest==9.2.0
+nibabel==5.5.0
