@@ -1,4 +1,4 @@
-"""Turn the six runs' test predictions into results.md and three charts.
+"""Turn the runs' test predictions into results.md and three charts.
 
 Usage: python summarize.py runs/<date>
 """
@@ -45,9 +45,9 @@ def summarize(run_dir, n_boot: int = 1000):
         auc = pd.DataFrame({s: t["auc"] for s, t in tables.items()})
         ll = pd.DataFrame({s: t["log_loss"] for s, t in tables.items()})
         wll = [weighted_log_loss(r["y"], r["p"]) for r in seeds.values()]
-        # intervals come from the median seed, so they don't flatter the best run
+        # intervals come from the median seed (lower middle for an even count), so they don't flatter the best run
         mean_auc = auc.mean(axis=0)
-        median_seed = mean_auc.sort_values().index[len(mean_auc) // 2]
+        median_seed = mean_auc.sort_values().index[(len(mean_auc) - 1) // 2]
         r = seeds[median_seed]
         ci = patient_bootstrap(r["y"], r["p"], r["patients"], n=n_boot, seed=0)
         base = prevalence_baseline(np.array([[prev[t] for t in SUBTYPES]]), r["y"])

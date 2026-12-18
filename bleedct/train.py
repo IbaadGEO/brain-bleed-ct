@@ -1,5 +1,7 @@
 """Train one model (one input mode, one seed) and keep the epoch with the best validation log loss."""
+import json
 import random
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -73,9 +75,13 @@ def train(cfg: TrainConfig, split: dict[str, list[str]]) -> Path:
     ckpt.parent.mkdir(parents=True, exist_ok=True)
     y_val = va[SUBTYPES].to_numpy()
     best = np.inf
+    progress, t0, total = Path(cfg.out_dir) / "progress.json", time.time(), cfg.epochs * len(loader)
     for epoch in range(cfg.epochs):
         model.train()
-        for x, y in loader:
+        for i, (x, y) in enumerate(loader, 1):
+            if i % 50 == 0:  # read by progress.py
+                progress.write_text(json.dumps({"run": Path(cfg.out_dir).name, "epoch": epoch + 1, "epochs": cfg.epochs,
+                                                "step": epoch * len(loader) + i, "total": total, "started": t0}))
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device_type=cfg.device.split(":")[0], enabled=cuda):
                 loss = loss_fn(model(x.to(cfg.device)), y.to(cfg.device))
