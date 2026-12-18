@@ -46,6 +46,14 @@
   <img src="docs/media/flow-light.svg" width="100%" alt="The pipeline: a CT slice is converted from DICOM to Hounsfield units; three windows (brain 40/80, blood 80/200, soft tissue 40/380) become the three input channels of a 256 by 256 image; a ResNet-50 with ImageNet weights gives six outputs (any bleed and five types), each through its own sigmoid; each output is scored with log loss and AUC.">
 </picture>
 
+<div align="center">
+
+<img src="docs/media/windows.webp" width="100%" alt="A Hounsfield-unit value sweeps from -200 to 260 along the axis. Three curves show the grey level each window gives it, and three swatches show that grey: the brain window goes from black to white between 0 and 80 HU, the blood window between -20 and 180, the soft-tissue window between -150 and 230.">
+
+<sub>How the three windows turn one Hounsfield value into grey. The brain window spends its whole black-to-white range on 0 to 80 HU, so small differences there show up strongly. The wider windows show more of the scale at lower contrast. Drawn from the window formula alone, with no scan data.</sub>
+
+</div>
+
 | | |
 |---|---|
 | **Train** | 2 inputs (three windows, or the brain window copied into all three channels) × seeds 0 and 1, on 1,400 patients (56,717 slices). 3 epochs each with AdamW, a one-cycle learning rate, flips and small rotations. The epoch kept is the one with the lowest log loss on 300 validation patients. |
@@ -71,6 +79,14 @@ Values are test AUC, mean ± sd across 2 seeds, with 95% patient-bootstrap inter
 > **Three windows helped a little, but this run can't show the gain is real.** They gave the lower weighted log loss (0.0951 ± 0.0007 against 0.0991 ± 0.0021) and the higher AUC for any bleed and for subdural bleeds, the thin bleeds against the skull that the wider windows are meant to bring out. Every gap is smaller than the 95% intervals, which overlap on all six outputs. Intraparenchymal and intraventricular bleeds scored the same either way.
 
 Every output beats its baseline. For any bleed, log loss falls from 0.427 for the baseline to 0.147 with three windows. Epidural only just beats its baseline (0.0216 against 0.0236), and with 42 positive test slices its AUC could sit anywhere from about 0.45 to 0.97. Validation log loss was still falling at epoch 3 in all four runs, so longer training would probably score better.
+
+<div align="center">
+
+<img src="docs/media/threshold.webp" width="100%" alt="The threshold on the any-bleed probability sweeps from 0.05 to 0.95 and back. Curves show the share of bleeding slices caught and clean slices wrongly flagged for both inputs, and counts update beside them. At 0.5, three windows catch 1,443 of 1,854 bleeding slices and flag 225 of 10,319 clean ones; the brain window alone catches 1,431 and flags 271.">
+
+<sub>Moving the any-bleed threshold trades caught bleeds against false flags. At 0.5, three windows catch 1,443 of 1,854 bleeding test slices and wrongly flag 225 of 10,319 clean ones; the brain window alone catches 1,431 and flags 271. The two inputs stay close at every threshold. Counts are from the seed each table's intervals come from.</sub>
+
+</div>
 
 ## Charts
 
@@ -117,7 +133,7 @@ There are no screenshots here: every view shows scan pixels, which the licence d
 | Confidence intervals | Estimated (patient bootstrap) | `bleedct/metrics.py` |
 | Banner window curves | Drawn from the window formula, no data | this project |
 
-All scans and labels are from the RSNA Intracranial Hemorrhage Detection dataset (RSNA, ASNR and MD.ai, 2019), used under its non-commercial licence. None of the data, the converted subset or the trained weights is in this repository; see [DATA-LICENCES.md](DATA-LICENCES.md). README media are this project's own charts and diagrams, exported as PNG and SVG. No figures or outputs from other authors are reproduced.
+All scans and labels are from the RSNA Intracranial Hemorrhage Detection dataset (RSNA, ASNR and MD.ai, 2019), used under its non-commercial licence. None of the data, the converted subset or the trained weights is in this repository; see [DATA-LICENCES.md](DATA-LICENCES.md). README media are this project's own charts, diagrams and animations, exported as PNG, SVG and animated WebP. No figures or outputs from other authors are reproduced.
 
 Fonts are stored in `static/fonts/`, each with its SIL Open Font License 1.1 file: [Manrope](https://github.com/sharanda/manrope) (The Manrope Project Authors), [Barlow Semi Condensed](https://github.com/jpt/barlow) (The Barlow Project Authors) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (The JetBrains Mono Project Authors). The banner and figures strip embed Barlow Semi Condensed and JetBrains Mono.
 
@@ -194,7 +210,7 @@ It reads `data/subset` and the newest folder in `runs/`. Pass `-- DATA_DIR RUN_D
 - Data: pydicom 3.0 reads the DICOM headers and pixels on Kaggle; NumPy and pandas handle the arrays and labels.
 - Evaluation and plots: scikit-learn for AUC and the patient split, project-specific log loss and patient bootstrap, matplotlib with `observatory.mplstyle`.
 - Explorer: Streamlit 1.68 with `.streamlit/config.toml` and the self-hosted fonts.
-- README graphics: SVG banner, figures strip and pipeline diagram drawn in Python with embedded fonts.
+- README graphics: SVG banner, figures strip and pipeline diagram drawn in Python with embedded fonts; animations drawn with matplotlib and saved as animated WebP with Pillow.
 - Tests: 30 pytest tests on small synthetic scans, covering the label pivot, Hounsfield units, windows, the patient split, metrics, training, the results summary, the progress bar and the explorer.
 
 </details>
