@@ -11,3 +11,6 @@ metadata.csv
 labels.csv
 graphify-out/
 *.zip
+runs/**/progress.json
+runs/**/splits.json
+runs/*.log

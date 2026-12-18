@@ -28,4 +28,4 @@ After training, each saved model scores the test patients once. For each output,
 
 ## 7. Comparing the two modes
 
-`run_experiments.py` trains both modes with seeds 0, 1 and 2 on the same split. `summarize.py` reports the mean ± sd over seeds. It takes intervals from the median seed, so they don't flatter the best run, and draws the AUC, ROC and calibration charts.
+`run_experiments.py` trains both modes on the same split, with seeds 0, 1 and 2 by default (the published results used seeds 0 and 1 to save time). `summarize.py` reports the mean ± sd over seeds. It takes intervals from the median seed, or the weaker one when there are only two, so they don't flatter the best run, and draws the AUC, ROC and calibration charts.
