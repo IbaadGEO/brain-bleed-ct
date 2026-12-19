@@ -190,7 +190,7 @@ To reproduce the comparison, start with the RSNA data on Kaggle. You can run the
 
 ### Install
 
-I tested this on Windows 11 with Python 3.13.7 and an RTX 3060 Ti. Dependencies are pinned in `requirements.txt`. Install the GPU build of PyTorch first:
+I used Python 3.13. Dependencies are pinned in `requirements.txt`. Training needs an NVIDIA GPU, so install the GPU build of PyTorch first:
 
 ```bash
 python -m venv .venv
@@ -206,7 +206,7 @@ python -m venv .venv
 .venv/Scripts/python summarize.py runs/my_run                                        # writes results.md and the charts
 ```
 
-With `--seeds 0 1 --epochs 3` and the slices on a fast internal drive, the four runs took me about an hour on an RTX 3060 Ti. The defaults are three seeds and six epochs. If you restart the job, it skips runs that already have test predictions.
+With `--seeds 0 1 --epochs 3` and the slices on a fast internal drive, the four runs took me about an hour on a single consumer GPU. The defaults are three seeds and six epochs. If you restart the job, it skips runs that already have test predictions.
 
 I used `python progress.py runs/my_run 4` in a second terminal to check the current run and the estimated time left for all four.
 
