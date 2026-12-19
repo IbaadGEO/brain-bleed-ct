@@ -59,7 +59,7 @@ const SCENES = {
           const x = px + k * 92, y = py + 34;
           ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(x, y, 80, 44);
           ctx.strokeStyle = C.line; ctx.strokeRect(x + 0.5, y + 0.5, 79, 43);
-          txt(ctx, `${name}: ${g}`, x, y + 58, { font: `12px ${MONO}`, color: C.muted });
+          txt(ctx, `${name} ${g}`, x, y + 58, { font: `12px ${MONO}`, color: C.muted });
         });
         txt(ctx, `${Math.abs(gl - gb)} shades apart`, px, py + 112, { font: `600 20px ${HEAD}`,
             color: Math.abs(gl - gb) < 10 ? C.yellow : C.teal });
@@ -72,7 +72,7 @@ const SCENES = {
           clamp(X(s.level + s.width / 2), ax, ax + aw) - clamp(X(s.level - s.width / 2), ax, ax + aw), 14);
         ctx.fillStyle = "#fff"; ctx.fillRect(clamp(X(s.level + s.width / 2), ax, ax + aw), ay, ax + aw - clamp(X(s.level + s.width / 2), ax, ax + aw), 14);
         ctx.strokeStyle = C.line; ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, 13);
-        for (const [name, v] of [["air", -1000], ["brain & blood", 45], ["bone", 1000]]) {
+        for (const [name, v] of [["air", -1000], ["brain and blood", 45], ["bone", 1000]]) {
           ctx.fillStyle = C.muted; ctx.fillRect(X(v), ay + 16, 1, 6);
           txt(ctx, name, X(v), ay + 32, { font: `11px ${BODY}`, color: C.muted, align: v < 0 ? "left" : v > 500 ? "right" : "center" });
         }
@@ -90,11 +90,11 @@ const SCENES = {
         const k = Math.round(ease(t / sweep) * (n - 1)), nar = w < NARROW;
         const grid = nar ? Math.min(130, (w - 24) / 2) : 130, gy = 26;
         const caught = d.caught[k], flagged = d.flagged[k];
-        txt(ctx, `Alarm at ${Math.round(d.thr[k] * 100)}% or more`, 0, 10, { font: `600 16px ${HEAD}`, color: C.yellow });
+        txt(ctx, `Alarm at ${Math.round(d.thr[k] * 100)}% and above`, 0, 10, { font: `600 16px ${HEAD}`, color: C.yellow });
         const gx2 = nar ? grid + 24 : grid + 40;
         dotGrid(ctx, 0, gy, grid, Math.round(caught * 100), C.teal);
         dotGrid(ctx, gx2, gy, grid, Math.round(flagged * 100), C.yellow);
-        txt(ctx, `bleeds caught ${Math.round(caught * 100)}%`, 0, gy + grid + 14, { font: `12px ${MONO}`, color: C.teal });
+        txt(ctx, `bleeds detected ${Math.round(caught * 100)}%`, 0, gy + grid + 14, { font: `12px ${MONO}`, color: C.teal });
         txt(ctx, `false alarms ${Math.round(flagged * 100)}%`, gx2, gy + grid + 14, { font: `12px ${MONO}`, color: C.yellow });
         // curves
         const cx = nar ? 0 : gx2 + grid + 36, cy = nar ? gy + grid + 40 : gy, cw = w - cx, ch = nar ? 130 : h - cy - 26;
@@ -107,7 +107,7 @@ const SCENES = {
           ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(k), Y(v), 4, 0, 7); ctx.fill();
         }
         txt(ctx, "1%", cx, cy + ch + 12, { font: `11px ${MONO}`, color: C.muted });
-        txt(ctx, "alarm level", cx + cw / 2, cy + ch + 12, { font: `11px ${BODY}`, color: C.muted, align: "center" });
+        txt(ctx, "alarm threshold", cx + cw / 2, cy + ch + 12, { font: `11px ${BODY}`, color: C.muted, align: "center" });
         txt(ctx, "99%", cx + cw, cy + ch + 12, { font: `11px ${MONO}`, color: C.muted, align: "right" });
       },
     };
@@ -136,7 +136,7 @@ const SCENES = {
           if (i % 2 === 0 || w > NARROW) txt(ctx, `${Math.round(b.lo * 100)}–${Math.round(b.hi * 100)}`, x + bw / 2, bot + 12,
             { font: `11px ${MONO}`, color: C.muted, align: "center" });
         });
-        txt(ctx, "the model's chance of a bleed (%)", left + cw / 2, bot + 26, { font: `11px ${BODY}`, color: C.muted, align: "center" });
+        txt(ctx, "predicted chance of a bleed (%)", left + cw / 2, bot + 26, { font: `11px ${BODY}`, color: C.muted, align: "center" });
       },
     };
   },

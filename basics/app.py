@@ -73,18 +73,18 @@ def dots(n_on: int, colour: str) -> str:
 
 
 def step_contrast(st):
-    st.subheader("1. Why the contrast setting matters")
-    st.write("A CT scanner measures how dense each spot in the head is, on a scale from air (−1000) to bone "
-             "(about +1000). A screen only has 256 shades of grey, so you choose which slice of that scale to "
-             "spread them over. Fresh blood (about 62) and brain (about 33) are very close, so the choice decides "
-             "whether a bleed stands out or disappears.")
+    st.subheader("1. Can you still see the bleed?")
+    st.write("Try switching between the Brain and Bone settings. The bleed stays in exactly the same place, so why "
+             "is it harder to see? CT values range from around −1,000 for air to +1,000 for bone. In this example, "
+             "brain tissue is at 33 and fresh blood is at 62. How different they look depends on how much of that "
+             "range we fit into 256 shades of grey.")
     hu, bleed = phantom()
     small, small_bleed = hu[::2, ::2], bleed[::2, ::2]
-    live(st, "live_window", "window", 300, "Watch: the same head under each contrast setting",
+    live(st, "live_window", "window", 300, "Here's the same slice with each contrast setting.",
          n=small.shape[0], hu=np.round(small).astype(int).ravel().tolist(),
          edge=np.flatnonzero(outline(small_bleed)).tolist(), brain=BRAIN_HU, bleed=BLEED_HU,
          presets=[{"name": k, "level": v[0], "width": v[1]} for k, v in PRESETS.items()])
-    st.markdown("**Try it yourself**")
+    st.markdown("**Adjust the contrast**")
     if "level" not in st.session_state:
         st.session_state.level, st.session_state.width = PRESETS["Soft tissue"]
 
@@ -95,103 +95,107 @@ def step_contrast(st):
     for col, name in zip(cols, PRESETS):
         col.button(f"{name} setting", on_click=preset, args=(name,), width="stretch")
     c1, c2 = st.columns(2)
-    level = c1.slider("Middle of the grey range", -200, 600, key="level",
-                      help="The density that shows as mid-grey.")
-    width = c2.slider("How wide the grey range is", 10, 2000, key="width",
-                      help="Narrow: small differences look big. Wide: you see everything, but faintly.")
-    show = st.checkbox("Show me where the bleed is", False)
+    level = c1.slider("Centre of the range", -200, 600, key="level",
+                      help="This is the CT value that appears mid-grey.")
+    width = c2.slider("Width of the range", 10, 2000, key="width",
+                      help="Narrow the range to make small differences stand out. Widen it to see more of the CT "
+                           "scale at once.")
+    show = st.checkbox("Highlight the bleed", False)
     grey = window(hu, level, width)
     img = np.repeat(grey[..., None], 3, axis=2)
     if show:
         img[outline(bleed)] = (242, 201, 76)
-    st.image(img, width=420, caption="An artificial head slice, drawn from typical CT values. Not a patient.")
+    st.image(img, width=420, caption="I drew this example using typical CT values. No patient scan is shown.")
     g_brain, g_bleed = (int(window(np.array(v, float), level, width)) for v in (BRAIN_HU, BLEED_HU))
     a, b, c = st.columns(3)
-    a.metric("Shades apart", f"{abs(g_bleed - g_brain)} of 256",
-             help="Below about 10 shades most people can't tell bleed and brain apart.")
-    b.metric("Brain shade", g_brain)
-    c.metric("Bleed shade", g_bleed)
-    st.caption("Try the Bone setting: the skull looks sharp, but the bleed vanishes into the brain. The model was "
-                  "given the Brain, Blood and Soft tissue settings together, as three pictures of the same slice.")
+    a.metric("Difference in shade", f"{abs(g_bleed - g_brain)} of 256",
+             help="The smaller the gap, the more the bleed blends in with the brain tissue. Try getting it below "
+                  "10 shades.")
+    b.metric("Brain tissue", g_brain)
+    c.metric("Bleed", g_bleed)
+    st.caption("With the Bone setting, the skull stands out and the bleed almost disappears. I gave one version of "
+               "the model three views of each CT slice, using the Brain, Blood and Soft tissue settings.")
 
 
 def step_alarm(st):
-    st.subheader("2. Catching bleeds versus false alarms")
-    st.write("For each slice the model gives a chance from 0 to 100% that there is a bleed. You pick how high that "
-             "chance must be before it raises the alarm. These numbers come from 12,173 slices of 300 unseen "
-             "(test) patients.")
+    st.subheader("2. What happens if you lower the alarm threshold?")
+    st.write("I tested the model on 12,173 slices from 300 patients it hadn't seen during training. It gives each "
+             "slice a score from 0 to 100% for a bleed. You decide how high that score needs to be to trigger an "
+             "alarm.")
     t = pd.read_csv(HERE / "threshold_any.csv")
     three = t[t.input == "three windows"]
-    live(st, "live_alarm", "alarm", 210, "Watch: the alarm level rising from 1% to 99%",
+    live(st, "live_alarm", "alarm", 210, "Watch what happens to both sets of dots as the alarm threshold rises from 1% to 99%.",
          thr=three.threshold.round(2).tolist(), caught=(three.caught / three.bleeds).round(4).tolist(),
          flagged=(three.flagged / three.clean).round(4).tolist())
-    st.markdown("**Try it yourself**")
+    st.markdown("**Try a different threshold**")
     c1, c2 = st.columns([1, 2])
-    which = c1.radio("Version of the model", ["three windows", "brain window only"],
-                     format_func=lambda s: {"three windows": "Saw all three settings",
-                                            "brain window only": "Saw the Brain setting only"}[s])
-    pct = c2.slider("Raise the alarm when the chance of a bleed is at least (%)", 1, 99, 50)
+    which = c1.radio("Which model do you want to test?", ["three windows", "brain window only"],
+                     format_func=lambda s: {"three windows": "All three settings",
+                                            "brain window only": "Brain setting only"}[s])
+    pct = c2.slider("Minimum score for an alarm (%)", 1, 99, 50)
     row = t[(t.input == which) & (t.threshold.round(2) == round(pct / 100, 2))].iloc[0]
     caught, flagged = row.caught / row.bleeds, row.flagged / row.clean
     a, b = st.columns(2)
-    a.markdown(f"**Slices with a bleed: it catches {row.caught:,} of {row.bleeds:,} ({caught:.0%})**")
+    a.markdown(f"**Bleed detected in {row.caught:,} of {row.bleeds:,} slices with a bleed ({caught:.0%})**")
     a.markdown(dots(round(caught * 100), TEAL), unsafe_allow_html=True)
-    a.caption("Each dot is 1 in every 100 bleeding slices. Lit dots are caught; dark ones are missed.")
-    b.markdown(f"**Slices without a bleed: it wrongly alarms on {row.flagged:,} of {row.clean:,} ({flagged:.0%})**")
+    a.caption("Each dot represents 1% of the slices with a bleed. The dark dots are the ones the model missed.")
+    b.markdown(f"**False alarms on {row.flagged:,} of {row.clean:,} slices without a bleed ({flagged:.0%})**")
     b.markdown(dots(round(flagged * 100), YELLOW), unsafe_allow_html=True)
-    b.caption("Each dot is 1 in every 100 clean slices. Lit dots are false alarms.")
+    b.caption("Each dot represents 1% of the slices without a bleed. The lit dots show where the model raised a "
+              "false alarm.")
 
     import altair as alt
 
-    sub = t[t.input == which].assign(**{"Bleeds caught": lambda d: d.caught / d.bleeds,
+    sub = t[t.input == which].assign(**{"Bleeds detected": lambda d: d.caught / d.bleeds,
                                         "False alarms": lambda d: d.flagged / d.clean})
-    long = sub.melt(id_vars="threshold", value_vars=["Bleeds caught", "False alarms"], var_name="What",
+    long = sub.melt(id_vars="threshold", value_vars=["Bleeds detected", "False alarms"], var_name="What",
                     value_name="Share")
     lines = alt.Chart(long).mark_line().encode(
-        x=alt.X("threshold", title="Alarm when chance is at least", axis=alt.Axis(format="%")),
+        x=alt.X("threshold", title="Alarm threshold (%)", axis=alt.Axis(format="%")),
         y=alt.Y("Share", title=None, axis=alt.Axis(format="%")),
         color=alt.Color("What", scale=alt.Scale(range=[TEAL, YELLOW]), legend=alt.Legend(orient="top", title=None)))
     rule = alt.Chart(pd.DataFrame({"x": [pct / 100]})).mark_rule(color=MUTED).encode(x="x")
     st.altair_chart((lines + rule).properties(height=220), width="stretch")
-    st.caption("Lower the alarm level and it catches more bleeds but cries wolf more often. There is no setting "
-               "that does both perfectly; the right one depends on what a missed bleed or a false alarm costs.")
+    st.caption("Lower the threshold until the model picks up nearly every bleed. How many slices without a bleed "
+               "has it flagged as well? Now raise it and see how many bleeds you start to miss.")
 
 
 def step_trust(st):
-    st.subheader("3. Can you trust its percentages at a new hospital?")
-    st.write("A model's \"70% chance\" is only useful if about 70% of those slices really have a bleed. The model "
-             "learned from three hospitals' scans. It was then run, unchanged, on 75 head-injury patients from a "
-             "hospital in Iraq it had never seen.")
+    st.subheader("3. Does 70% mean the same thing at another hospital?")
+    st.write("If the model gives 100 slices a score of 70%, you'd expect about 70 of them to show a bleed. I trained "
+             "it on scans from three hospitals, then tested it without retraining on 75 patients with head injuries "
+             "at a hospital in Iraq.")
     c = pd.read_csv(HERE / "calibration_any.csv")
     o, n = (c[c.source == s].reset_index(drop=True) for s in ("original hospitals", "new hospital"))
-    live(st, "live_trust", "trust", 220, "Watch: how often a bleed was really there, original hospitals (teal) "
-         "and the new hospital (violet); the dashed line is what honest percentages would give",
+    live(st, "live_trust", "trust", 220, "Compare the original hospitals (teal) with the new hospital (violet). "
+         "On the dashed line, the predicted percentage matches what we observed.",
          bands=[{"lo": float(o["from"][i]), "hi": float(o["to"][i]), "orig": round(o.with_bleed[i] / max(o.slices[i], 1), 4),
                  "new": round(n.with_bleed[i] / max(n.slices[i], 1), 4), "n_orig": int(o.slices[i]),
                  "n_new": int(n.slices[i])} for i in range(len(o))])
-    st.markdown("**Try it yourself**")
-    band = st.select_slider("When the model says the chance of a bleed is", options=list(range(10)), value=6,
+    st.markdown("**Compare the hospitals**")
+    band = st.select_slider("Predicted chance of a bleed", options=list(range(10)), value=6,
                             format_func=lambda i: f"{i * 10}–{i * 10 + 10}%")
     cols = st.columns(2)
     for col, source, colour in zip(cols, ("original hospitals", "new hospital"), (TEAL, VIOLET)):
         r = c[c.source == source].iloc[band]
-        label = ("Original hospitals' test patients" if source == "original hospitals" else "The new hospital")
+        label = "Original hospitals" if source == "original hospitals" else "New hospital"
         if r.slices < 20:
-            col.metric(label, "too few", help=f"Only {r.slices} slices fell in this band.")
+            col.metric(label, "Too few slices", help=f"Only {r.slices} slices had scores in this range.")
         else:
-            col.metric(label, f"{r.with_bleed / r.slices:.0%}", help=f"{r.with_bleed} of {r.slices} slices.")
-            col.caption(f"of these slices really had a bleed ({r.with_bleed} of {r.slices})")
-    st.caption("At the original hospitals the percentages roughly hold. At the new hospital the model is too sure "
-               "of itself in the middle range: when it says 50–80%, far fewer slices really bleed. It still ranks "
-               "slices well, but its percentages would need re-tuning before anyone relied on them there.")
+            col.metric(label, f"{r.with_bleed / r.slices:.0%}", help=f"{r.with_bleed} of {r.slices} slices showed a bleed.")
+            col.caption(f"of slices in this range showed a bleed ({r.with_bleed} of {r.slices})")
+    st.caption("Try the ranges between 50% and 80%. At the original hospitals, the percentages were fairly close to "
+               "what I saw in the test scans. At the new hospital, far fewer slices showed a bleed than the model "
+               "predicted. It still tended to give higher scores to slices with a bleed, but I'd need to recalibrate "
+               "those percentages for this hospital.")
 
 
 def basics_page():
     import streamlit as st
 
     st.title("Brain bleed CT: the basics")
-    st.caption("A computer model learned to spot bleeding in the brain on CT scans. Three things you can move to "
-               "see how it works and where it falls short.")
+    st.caption("I trained a model to spot bleeds on head CT scans. Try changing the contrast, then see which bleeds "
+               "the model missed and how it did at a different hospital.")
     for step in (step_contrast, step_alarm, step_trust):
         st.fragment(step)(st)
         st.divider()
@@ -202,14 +206,13 @@ def notices_page():
 
     st.title("Notices")
     st.markdown("""
-**No patient scans.** The scans used to train and test the model are licensed for research only and can't be shared,
-so none appear on this site. The head in step 1 is drawn from typical CT values. The counts in steps 2 and 3 are
-totals from the project's test results.
+**No patient scans.** The research licences restrict sharing, so I drew the example in step 1 using typical CT
+values. The numbers in steps 2 and 3 come from my test results.
 
-**Data.** RSNA Intracranial Hemorrhage Detection (training and the original hospitals' test patients) and CT-ICH from
-PhysioNet (the new hospital). Full citations are in the repository.
+**Data.** I used RSNA Intracranial Hemorrhage Detection for training and testing at the original hospitals. The scans
+from the new hospital came from CT-ICH on PhysioNet. I've included the full references in the repository.
 
-**Not a medical device.** This is a research project. It hasn't been checked for use on real patients.
+**Not a medical device.** I built this for research. It hasn't been validated for use in patient care.
 
 **Code.** [github.com/IbaadGEO/brain-bleed-ct](https://github.com/IbaadGEO/brain-bleed-ct)
 """)
