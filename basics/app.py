@@ -39,6 +39,26 @@ def phantom(size: int = 256) -> tuple[np.ndarray, np.ndarray]:
     return hu, bleed
 
 
+LIVE_CSS = """
+.live { border: 1px solid rgba(214,222,230,.12); border-radius: 4px; padding: 8px; background: #161c22; }
+.bar { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+button { font: 600 12px "Barlow Semi Condensed", sans-serif; text-transform: uppercase; letter-spacing: .12em;
+  border-radius: 4px; padding: 4px 12px; cursor: pointer; border: 1px solid rgba(214,222,230,.22); background: none; color: #e8e4da; }
+button.play { background: #56c7b8; color: #0b0f13; border-color: #56c7b8; }
+button:focus-visible { outline: 2px solid #56c7b8; outline-offset: 2px; }
+.cap { font: 13px Manrope, sans-serif; color: #8b949a; margin-left: 4px; }
+canvas { display: block; }
+"""
+
+
+def live(st, key, scene, height, caption, **data):
+    """A moving diagram with Play/Pause (basics/live.js); every value it draws is passed in here."""
+    import streamlit.components.v2 as components
+
+    component = components.component("bleed_live", js=(HERE / "live.js").read_text(encoding="utf-8"), css=LIVE_CSS)
+    component(key=key, data={"scene": scene, "height": height, "caption": caption, **data})
+
+
 def outline(mask: np.ndarray) -> np.ndarray:
     edge = np.zeros_like(mask)
     edge[1:-1, 1:-1] = mask[1:-1, 1:-1] & ~(mask[:-2, 1:-1] & mask[2:, 1:-1] & mask[1:-1, :-2] & mask[1:-1, 2:])
@@ -59,6 +79,12 @@ def step_contrast(st):
              "spread them over. Fresh blood (about 62) and brain (about 33) are very close, so the choice decides "
              "whether a bleed stands out or disappears.")
     hu, bleed = phantom()
+    small, small_bleed = hu[::2, ::2], bleed[::2, ::2]
+    live(st, "live_window", "window", 300, "Watch: the same head under each contrast setting",
+         n=small.shape[0], hu=np.round(small).astype(int).ravel().tolist(),
+         edge=np.flatnonzero(outline(small_bleed)).tolist(), brain=BRAIN_HU, bleed=BLEED_HU,
+         presets=[{"name": k, "level": v[0], "width": v[1]} for k, v in PRESETS.items()])
+    st.markdown("**Try it yourself**")
     if "level" not in st.session_state:
         st.session_state.level, st.session_state.width = PRESETS["Soft tissue"]
 
@@ -78,22 +104,28 @@ def step_contrast(st):
     img = np.repeat(grey[..., None], 3, axis=2)
     if show:
         img[outline(bleed)] = (242, 201, 76)
-    left, right = st.columns([3, 2])
-    left.image(img, width=460, caption="An artificial head slice, drawn from typical CT values. Not a patient.")
+    st.image(img, width=420, caption="An artificial head slice, drawn from typical CT values. Not a patient.")
     g_brain, g_bleed = (int(window(np.array(v, float), level, width)) for v in (BRAIN_HU, BLEED_HU))
-    right.metric("Shades of grey between bleed and brain", f"{abs(g_bleed - g_brain)} of 256",
-                 help="Below about 10 shades most people can't tell them apart.")
-    right.write(f"Brain: shade **{g_brain}**  \nBleed: shade **{g_bleed}**")
-    right.caption("Try the Bone setting: the skull looks sharp, but the bleed vanishes into the brain. The model was "
+    a, b, c = st.columns(3)
+    a.metric("Shades apart", f"{abs(g_bleed - g_brain)} of 256",
+             help="Below about 10 shades most people can't tell bleed and brain apart.")
+    b.metric("Brain shade", g_brain)
+    c.metric("Bleed shade", g_bleed)
+    st.caption("Try the Bone setting: the skull looks sharp, but the bleed vanishes into the brain. The model was "
                   "given the Brain, Blood and Soft tissue settings together, as three pictures of the same slice.")
 
 
 def step_alarm(st):
     st.subheader("2. Catching bleeds versus false alarms")
     st.write("For each slice the model gives a chance from 0 to 100% that there is a bleed. You pick how high that "
-             "chance must be before it raises the alarm. These numbers come from 12,173 slices of 300 people the "
-             "model never saw while learning.")
+             "chance must be before it raises the alarm. These numbers come from 12,173 slices of 300 unseen "
+             "(test) patients.")
     t = pd.read_csv(HERE / "threshold_any.csv")
+    three = t[t.input == "three windows"]
+    live(st, "live_alarm", "alarm", 210, "Watch: the alarm level rising from 1% to 99%",
+         thr=three.threshold.round(2).tolist(), caught=(three.caught / three.bleeds).round(4).tolist(),
+         flagged=(three.flagged / three.clean).round(4).tolist())
+    st.markdown("**Try it yourself**")
     c1, c2 = st.columns([1, 2])
     which = c1.radio("Version of the model", ["three windows", "brain window only"],
                      format_func=lambda s: {"three windows": "Saw all three settings",
@@ -131,6 +163,13 @@ def step_trust(st):
              "learned from three hospitals' scans. It was then run, unchanged, on 75 head-injury patients from a "
              "hospital in Iraq it had never seen.")
     c = pd.read_csv(HERE / "calibration_any.csv")
+    o, n = (c[c.source == s].reset_index(drop=True) for s in ("original hospitals", "new hospital"))
+    live(st, "live_trust", "trust", 220, "Watch: how often a bleed was really there, original hospitals (teal) "
+         "and the new hospital (violet); the dashed line is what honest percentages would give",
+         bands=[{"lo": float(o["from"][i]), "hi": float(o["to"][i]), "orig": round(o.with_bleed[i] / max(o.slices[i], 1), 4),
+                 "new": round(n.with_bleed[i] / max(n.slices[i], 1), 4), "n_orig": int(o.slices[i]),
+                 "n_new": int(n.slices[i])} for i in range(len(o))])
+    st.markdown("**Try it yourself**")
     band = st.select_slider("When the model says the chance of a bleed is", options=list(range(10)), value=6,
                             format_func=lambda i: f"{i * 10}–{i * 10 + 10}%")
     cols = st.columns(2)
@@ -147,18 +186,41 @@ def step_trust(st):
                "slices well, but its percentages would need re-tuning before anyone relied on them there.")
 
 
-def app():
+def basics_page():
     import streamlit as st
 
-    st.set_page_config(page_title="Brain bleed CT: the basics", layout="centered")
     st.title("Brain bleed CT: the basics")
     st.caption("A computer model learned to spot bleeding in the brain on CT scans. Three things you can move to "
                "see how it works and where it falls short.")
     for step in (step_contrast, step_alarm, step_trust):
         st.fragment(step)(st)
         st.divider()
-    st.caption("No patient scans appear here: their licence forbids sharing them. The head is drawn from typical "
-               "CT values, and the counts are totals from the project's test results. Not a medical device.")
+
+
+def notices_page():
+    import streamlit as st
+
+    st.title("Notices")
+    st.markdown("""
+**No patient scans.** The scans used to train and test the model are licensed for research only and can't be shared,
+so none appear on this site. The head in step 1 is drawn from typical CT values. The counts in steps 2 and 3 are
+totals from the project's test results.
+
+**Data.** RSNA Intracranial Hemorrhage Detection (training and the original hospitals' test patients) and CT-ICH from
+PhysioNet (the new hospital). Full citations are in the repository.
+
+**Not a medical device.** This is a research project. It hasn't been checked for use on real patients.
+
+**Code.** [github.com/IbaadGEO/brain-bleed-ct](https://github.com/IbaadGEO/brain-bleed-ct)
+""")
+
+
+def app():
+    import streamlit as st
+
+    st.set_page_config(page_title="Brain bleed CT: the basics", layout="centered")
+    st.navigation([st.Page(basics_page, title="The basics", default=True),
+                   st.Page(notices_page, title="Notices", url_path="notices")], position="top").run()
 
 
 if __name__ == "__main__":
