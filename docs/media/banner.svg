@@ -254,9 +254,9 @@
 <line x1="0" y1="354.0" x2="1200" y2="354.0" stroke="#d6dee6" stroke-opacity="0.09"/>
 <line x1="0" y1="359.9" x2="1200" y2="359.9" stroke="#d6dee6" stroke-opacity="0.035"/>
 <rect x="0" y="0" width="1200" height="150" fill="#0b0f13" fill-opacity="0.72"/>
-<path d="M12,26V12H26 M1174,12H1188V26 M1188,334V348H1174 M26,348H12V334" fill="none" stroke="#f2c94c" stroke-width="2"/>
+<path d="M12,26V12H26 M1174,12H1188V26 M1188,334V348H1174 M26,348H12V334" fill="none" stroke="#56c7b8" stroke-width="2"/>
 <text x="40" y="52" class="m" font-size="14" fill="#8b949a" letter-spacing="1">RSNA ICH · 2,000 PATIENTS · 81,458 SLICES · HOUNSFIELD UNITS</text>
-<text x="38" y="106" class="b" font-weight="600" font-size="58" fill="#f2c94c" letter-spacing="2">BRAIN BLEED CT</text>
+<text x="38" y="106" class="b" font-weight="600" font-size="58" fill="#56c7b8" letter-spacing="2">BRAIN BLEED CT</text>
 <text x="40" y="138" class="b" font-weight="500" font-size="22" fill="#e8e4da" letter-spacing="1">SIX BLEED OUTPUTS FROM A RESNET-50, TESTED ON UNSEEN PATIENTS</text>
 <text x="1160" y="52" class="m" font-size="15" fill="#56b4e9" text-anchor="end">40/380</text>
 <text x="1082.8" y="52" class="m" font-size="15" fill="#e69f00" text-anchor="end">80/200</text>
