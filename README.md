@@ -10,9 +10,6 @@
 
 </div>
 
-> [!NOTE]
-> This is a personal learning project covering coding, data and machine learning, not commissioned research or a professional study. It is **not a medical device**. I used the RSNA Intracranial Hemorrhage Detection dataset under its non-commercial licence, which forbids sharing any part of the data. So this page has no scan images, screenshots or videos of scans. A second, external test set (CT-ICH from PhysioNet) is used under its restricted-data licence, and none of it is shared either. Every number and chart can be traced to the code and outputs in this repository.
-
 <div align="center">
 
 <img src="runs/2026-12-18/auc_by_subtype.png" width="100%" alt="Bar chart of test AUC for each of the six outputs, three windows against the brain window only, with 95% patient-bootstrap intervals. The two inputs are close on every output; epidural has by far the widest interval.">
@@ -280,6 +277,9 @@ CT-ICH needs a free PhysioNet account and a signed data use agreement at physion
 Accessed 18 December 2026.
 
 </details>
+
+> [!NOTE]
+> This project is **not a medical device**. The RSNA and CT-ICH licences forbid sharing their data, so no scans appear here. Every number and chart traces to the code and outputs in this repository.
 
 ## Licence
 
