@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/banner.svg" width="100%" alt="Brain Bleed CT: six bleed outputs from a ResNet-50, tested on unseen patients. Behind the title, the three contrast windows used as input channels, drawn as grey level against Hounsfield units: brain 40/80, blood 80/200 and soft tissue 40/380.">
+<img src="docs/media/banner.svg" width="100%" alt="Brain Bleed CT: six bleed outputs from a ResNet-50, tested on unseen (test) patients. Behind the title, the three contrast windows used as input channels, drawn as grey level against Hounsfield units: brain 40/80, blood 80/200 and soft tissue 40/380.">
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-56c7b8?style=flat-square&labelColor=161c22) ![PyTorch 2.14](https://img.shields.io/badge/PyTorch-2.14-56c7b8?style=flat-square&labelColor=161c22) ![ResNet-50](https://img.shields.io/badge/model-ResNet--50-56c7b8?style=flat-square&labelColor=161c22) ![Streamlit 1.68](https://img.shields.io/badge/Streamlit-1.68-56c7b8?style=flat-square&labelColor=161c22) [![Data: RSNA ICH, non-commercial](https://img.shields.io/badge/data-RSNA_ICH_non--commercial-8b949a?style=flat-square&labelColor=161c22)](DATA-LICENCES.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-8b949a?style=flat-square&labelColor=161c22)](LICENSE)
 
@@ -22,7 +22,7 @@
 
 If I take the same CT slice and change the contrast, how much difference does that actually make to the model?
 
-I used a ResNet-50 pretrained on colour photographs, so I had three input channels to work with. For one version I copied the brain window into all three. For the other I gave it three views of the same slice, one each for brain, blood and soft tissue. I then tested both versions on patients the model hadn't seen before.
+I used a ResNet-50 pretrained on colour photographs, so I had three input channels to work with. For one version I copied the brain window into all three. For the other I gave it three views of the same slice, one each for brain, blood and soft tissue. I then tested both versions on unseen (test) patients.
 
 The reason I tried this comes down to the range of values in a CT scan. Air is around −1,000 Hounsfield units (HU) and bone can be over 1,000 HU. Fresh blood and brain tissue can be just a few tens of HU apart. Changing the window changes how clearly you can see that difference.
 
