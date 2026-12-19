@@ -119,7 +119,7 @@ def step_contrast(st):
 
 def step_alarm(st):
     st.subheader("2. What happens if you lower the alarm threshold?")
-    st.write("I tested the model on 12,173 slices from 300 patients it hadn't seen during training. It gives each "
+    st.write("I tested the model on 12,173 slices from 300 unseen (test) patients. It gives each "
              "slice a score from 0 to 100% for a bleed. You decide how high that score needs to be to trigger an "
              "alarm.")
     t = pd.read_csv(HERE / "threshold_any.csv")
