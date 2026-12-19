@@ -12,7 +12,9 @@ The MIT licence in `LICENSE` covers the code only. The scans and labels come fro
 | CT-ICH head CT scans (NIfTI), bleed outlines and slice labels | Not included. Available at physionet.org/content/ct-ich/ to anyone with a PhysioNet account who signs its data use agreement | PhysioNet Restricted Health Data License 1.5.0: research use only, no attempt to identify anyone, no sharing of access to the data, and code from any publication shared openly |
 | The converted CT-ICH slices made by `prepare_ctich.py` | Not included (git-ignored) | Same as above |
 | External test predictions (`runs/*/ctich/*/test_preds.npz`) | Not included (git-ignored) | Kept private with the other predictions |
-| Fonts in `static/fonts/` | Included | SIL Open Font License 1.1 (licence files alongside) |
+| Totals for the beginner page (`basics/threshold_any.csv`, `basics/calibration_any.csv`) | Included | Counts of test slices per alarm threshold and per band of predicted chance, for any bleed. No per-slice rows and no scan pixels |
+| The artificial head on the beginner page | Included (drawn by `basics/app.py`) | Made from typical CT values, not from any scan |
+| Fonts in `static/fonts/` and `basics/static/fonts/` | Included | SIL Open Font License 1.1 (licence files alongside) |
 
 ## Citation
 

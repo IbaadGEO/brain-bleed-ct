@@ -1,0 +1,199 @@
+input,threshold,caught,bleeds,flagged,clean
+three windows,0.01,1805,1854,3655,10319
+three windows,0.02,1783,1854,2590,10319
+three windows,0.03,1763,1854,2103,10319
+three windows,0.04,1743,1854,1814,10319
+three windows,0.05,1729,1854,1574,10319
+three windows,0.06,1718,1854,1401,10319
+three windows,0.07,1712,1854,1259,10319
+three windows,0.08,1706,1854,1158,10319
+three windows,0.09,1690,1854,1067,10319
+three windows,0.1,1680,1854,984,10319
+three windows,0.11,1674,1854,925,10319
+three windows,0.12,1667,1854,868,10319
+three windows,0.13,1659,1854,828,10319
+three windows,0.14,1650,1854,786,10319
+three windows,0.15,1646,1854,746,10319
+three windows,0.16,1638,1854,712,10319
+three windows,0.17,1629,1854,678,10319
+three windows,0.18,1623,1854,643,10319
+three windows,0.19,1619,1854,611,10319
+three windows,0.2,1609,1854,587,10319
+three windows,0.21,1606,1854,563,10319
+three windows,0.22,1598,1854,541,10319
+three windows,0.23,1589,1854,519,10319
+three windows,0.24,1581,1854,502,10319
+three windows,0.25,1573,1854,477,10319
+three windows,0.26,1565,1854,458,10319
+three windows,0.27,1559,1854,443,10319
+three windows,0.28,1553,1854,430,10319
+three windows,0.29,1548,1854,418,10319
+three windows,0.3,1545,1854,410,10319
+three windows,0.31,1540,1854,395,10319
+three windows,0.32,1537,1854,386,10319
+three windows,0.33,1532,1854,377,10319
+three windows,0.34,1527,1854,370,10319
+three windows,0.35,1523,1854,357,10319
+three windows,0.36,1518,1854,345,10319
+three windows,0.37,1513,1854,337,10319
+three windows,0.38,1509,1854,328,10319
+three windows,0.39,1505,1854,320,10319
+three windows,0.4,1499,1854,305,10319
+three windows,0.41,1492,1854,296,10319
+three windows,0.42,1486,1854,291,10319
+three windows,0.43,1478,1854,279,10319
+three windows,0.44,1472,1854,276,10319
+three windows,0.45,1468,1854,270,10319
+three windows,0.46,1463,1854,262,10319
+three windows,0.47,1456,1854,251,10319
+three windows,0.48,1452,1854,241,10319
+three windows,0.49,1448,1854,230,10319
+three windows,0.5,1443,1854,225,10319
+three windows,0.51,1437,1854,219,10319
+three windows,0.52,1433,1854,215,10319
+three windows,0.53,1430,1854,214,10319
+three windows,0.54,1426,1854,208,10319
+three windows,0.55,1419,1854,202,10319
+three windows,0.56,1417,1854,194,10319
+three windows,0.57,1408,1854,189,10319
+three windows,0.58,1401,1854,178,10319
+three windows,0.59,1393,1854,177,10319
+three windows,0.6,1385,1854,168,10319
+three windows,0.61,1379,1854,162,10319
+three windows,0.62,1370,1854,157,10319
+three windows,0.63,1361,1854,149,10319
+three windows,0.64,1354,1854,144,10319
+three windows,0.65,1349,1854,141,10319
+three windows,0.66,1341,1854,137,10319
+three windows,0.67,1335,1854,135,10319
+three windows,0.68,1329,1854,127,10319
+three windows,0.69,1323,1854,122,10319
+three windows,0.7,1318,1854,116,10319
+three windows,0.71,1303,1854,110,10319
+three windows,0.72,1299,1854,104,10319
+three windows,0.73,1288,1854,102,10319
+three windows,0.74,1277,1854,95,10319
+three windows,0.75,1269,1854,92,10319
+three windows,0.76,1261,1854,90,10319
+three windows,0.77,1241,1854,85,10319
+three windows,0.78,1237,1854,84,10319
+three windows,0.79,1225,1854,78,10319
+three windows,0.8,1208,1854,73,10319
+three windows,0.81,1202,1854,68,10319
+three windows,0.82,1186,1854,63,10319
+three windows,0.83,1175,1854,62,10319
+three windows,0.84,1162,1854,58,10319
+three windows,0.85,1150,1854,51,10319
+three windows,0.86,1131,1854,47,10319
+three windows,0.87,1116,1854,44,10319
+three windows,0.88,1097,1854,42,10319
+three windows,0.89,1073,1854,39,10319
+three windows,0.9,1056,1854,35,10319
+three windows,0.91,1045,1854,31,10319
+three windows,0.92,1024,1854,28,10319
+three windows,0.93,983,1854,26,10319
+three windows,0.94,951,1854,25,10319
+three windows,0.95,924,1854,22,10319
+three windows,0.96,870,1854,19,10319
+three windows,0.97,786,1854,14,10319
+three windows,0.98,705,1854,10,10319
+three windows,0.99,563,1854,6,10319
+brain window only,0.01,1814,1854,3956,10319
+brain window only,0.02,1788,1854,2931,10319
+brain window only,0.03,1769,1854,2383,10319
+brain window only,0.04,1748,1854,2054,10319
+brain window only,0.05,1730,1854,1816,10319
+brain window only,0.06,1722,1854,1653,10319
+brain window only,0.07,1712,1854,1493,10319
+brain window only,0.08,1702,1854,1371,10319
+brain window only,0.09,1690,1854,1266,10319
+brain window only,0.1,1676,1854,1206,10319
+brain window only,0.11,1667,1854,1131,10319
+brain window only,0.12,1661,1854,1072,10319
+brain window only,0.13,1648,1854,1010,10319
+brain window only,0.14,1640,1854,955,10319
+brain window only,0.15,1637,1854,911,10319
+brain window only,0.16,1628,1854,872,10319
+brain window only,0.17,1624,1854,831,10319
+brain window only,0.18,1620,1854,790,10319
+brain window only,0.19,1616,1854,750,10319
+brain window only,0.2,1609,1854,729,10319
+brain window only,0.21,1593,1854,693,10319
+brain window only,0.22,1585,1854,662,10319
+brain window only,0.23,1580,1854,635,10319
+brain window only,0.24,1573,1854,618,10319
+brain window only,0.25,1568,1854,593,10319
+brain window only,0.26,1561,1854,570,10319
+brain window only,0.27,1552,1854,546,10319
+brain window only,0.28,1545,1854,525,10319
+brain window only,0.29,1540,1854,507,10319
+brain window only,0.3,1534,1854,497,10319
+brain window only,0.31,1528,1854,473,10319
+brain window only,0.32,1522,1854,462,10319
+brain window only,0.33,1518,1854,445,10319
+brain window only,0.34,1513,1854,430,10319
+brain window only,0.35,1507,1854,413,10319
+brain window only,0.36,1497,1854,395,10319
+brain window only,0.37,1493,1854,383,10319
+brain window only,0.38,1488,1854,374,10319
+brain window only,0.39,1482,1854,363,10319
+brain window only,0.4,1474,1854,355,10319
+brain window only,0.41,1472,1854,345,10319
+brain window only,0.42,1468,1854,336,10319
+brain window only,0.43,1459,1854,328,10319
+brain window only,0.44,1456,1854,321,10319
+brain window only,0.45,1452,1854,310,10319
+brain window only,0.46,1450,1854,303,10319
+brain window only,0.47,1444,1854,297,10319
+brain window only,0.48,1440,1854,287,10319
+brain window only,0.49,1438,1854,275,10319
+brain window only,0.5,1431,1854,271,10319
+brain window only,0.51,1427,1854,263,10319
+brain window only,0.52,1422,1854,249,10319
+brain window only,0.53,1416,1854,247,10319
+brain window only,0.54,1406,1854,239,10319
+brain window only,0.55,1397,1854,231,10319
+brain window only,0.56,1393,1854,222,10319
+brain window only,0.57,1386,1854,215,10319
+brain window only,0.58,1382,1854,203,10319
+brain window only,0.59,1379,1854,197,10319
+brain window only,0.6,1374,1854,192,10319
+brain window only,0.61,1369,1854,190,10319
+brain window only,0.62,1367,1854,181,10319
+brain window only,0.63,1364,1854,175,10319
+brain window only,0.64,1359,1854,165,10319
+brain window only,0.65,1350,1854,160,10319
+brain window only,0.66,1341,1854,155,10319
+brain window only,0.67,1330,1854,145,10319
+brain window only,0.68,1323,1854,141,10319
+brain window only,0.69,1319,1854,139,10319
+brain window only,0.7,1317,1854,134,10319
+brain window only,0.71,1307,1854,131,10319
+brain window only,0.72,1304,1854,129,10319
+brain window only,0.73,1295,1854,122,10319
+brain window only,0.74,1290,1854,119,10319
+brain window only,0.75,1275,1854,118,10319
+brain window only,0.76,1270,1854,112,10319
+brain window only,0.77,1259,1854,110,10319
+brain window only,0.78,1248,1854,103,10319
+brain window only,0.79,1236,1854,100,10319
+brain window only,0.8,1220,1854,95,10319
+brain window only,0.81,1213,1854,90,10319
+brain window only,0.82,1205,1854,88,10319
+brain window only,0.83,1192,1854,87,10319
+brain window only,0.84,1173,1854,83,10319
+brain window only,0.85,1157,1854,79,10319
+brain window only,0.86,1141,1854,70,10319
+brain window only,0.87,1131,1854,66,10319
+brain window only,0.88,1116,1854,59,10319
+brain window only,0.89,1094,1854,56,10319
+brain window only,0.9,1080,1854,54,10319
+brain window only,0.91,1061,1854,48,10319
+brain window only,0.92,1039,1854,43,10319
+brain window only,0.93,1007,1854,37,10319
+brain window only,0.94,973,1854,31,10319
+brain window only,0.95,934,1854,24,10319
+brain window only,0.96,878,1854,23,10319
+brain window only,0.97,811,1854,18,10319
+brain window only,0.98,726,1854,10,10319
+brain window only,0.99,584,1854,7,10319

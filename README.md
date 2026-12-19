@@ -4,7 +4,7 @@
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-56c7b8?style=flat-square&labelColor=161c22) ![PyTorch 2.14](https://img.shields.io/badge/PyTorch-2.14-56c7b8?style=flat-square&labelColor=161c22) ![ResNet-50](https://img.shields.io/badge/model-ResNet--50-56c7b8?style=flat-square&labelColor=161c22) ![Streamlit 1.68](https://img.shields.io/badge/Streamlit-1.68-56c7b8?style=flat-square&labelColor=161c22) [![Data: RSNA ICH, non-commercial](https://img.shields.io/badge/data-RSNA_ICH_non--commercial-8b949a?style=flat-square&labelColor=161c22)](DATA-LICENCES.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-8b949a?style=flat-square&labelColor=161c22)](LICENSE)
 
-**[The question](#the-question)** · **[Results](#results)** · **[Another hospital](#testing-the-models-on-scans-from-another-hospital)** · **[Charts](#charts)** · **[The explorer](#the-explorer)** · **[Run it](#run-it)**
+**[The basics, explained ↗](https://brain-bleed-basics.streamlit.app)** · **[The question](#the-question)** · **[Results](#results)** · **[Another hospital](#testing-the-models-on-scans-from-another-hospital)** · **[Charts](#charts)** · **[The explorer](#the-explorer)** · **[Run it](#run-it)**
 
 <img src="docs/media/glance.svg" width="100%" alt="At a glance: 300 unseen test patients (12,173 slices); AUC 0.966 for any bleed with three windows over 2 seeds; weighted log loss 0.0951 for three windows against 0.0991 for the brain window only; only 42 epidural test slices, with an AUC interval of 0.45 to 0.97.">
 
@@ -136,6 +136,8 @@ Three windows had a higher AUC for any bleed, epidural, intraventricular and sub
 
 ## The explorer
 
+If you're new to CT scans or machine learning, start with **[brain-bleed-basics.streamlit.app](https://brain-bleed-basics.streamlit.app)**. It explains the project with three things you can move: the contrast setting on an artificial head, the alarm level with counts of bleeds caught and false alarms, and how far to trust the model's percentages at the new hospital. It shows no patient scans, only a head drawn from typical CT values and totals from my test results.
+
 I built a local Streamlit app (`explorer.py`) so I could go back to the slices the model got wrong. You can filter for missed bleeds, then look at the same slice in all three windows and compare each prediction with the radiologists' labels.
 
 | You choose | You get |
@@ -199,7 +201,7 @@ python -m venv .venv
 ### Train and evaluate
 
 ```bash
-.venv/Scripts/python -m pytest                                                       # 32 unit tests, no data needed
+.venv/Scripts/python -m pytest                                                       # 35 unit tests, no data needed
 .venv/Scripts/python run_experiments.py --data data/subset --out runs/my_run --seeds 0 1 --epochs 3
 .venv/Scripts/python summarize.py runs/my_run                                        # writes results.md and the charts
 ```
@@ -238,6 +240,7 @@ CT-ICH needs a free PhysioNet account and a signed data use agreement at physion
 | `bleedct/plots.py`, `observatory.mplstyle` | results charts and their style |
 | `prepare_ctich.py`, `external_test.py` | conversion of the CT-ICH scans, and scoring trained models on them |
 | `run_experiments.py`, `summarize.py`, `progress.py`, `explorer.py` | entry points |
+| `basics/app.py`, `basics/build_tables.py` | the public beginner page, and the totals it reads (`python basics/build_tables.py runs/my_run`) |
 
 ### Limitations
 
@@ -254,9 +257,9 @@ CT-ICH needs a free PhysioNet account and a signed data use agreement at physion
 - Model and training: Python 3.13, PyTorch 2.14 (CUDA 12.6) and torchvision 0.29 for the ImageNet-pretrained ResNet-50, with mixed precision.
 - Data: pydicom 3.0 reads the DICOM headers and pixels on Kaggle; nibabel 5.5 reads the CT-ICH NIfTI scans; NumPy and pandas handle the arrays and labels.
 - Evaluation and plots: scikit-learn for AUC and the patient split, project-specific log loss and patient bootstrap, matplotlib with `observatory.mplstyle`.
-- Explorer: Streamlit 1.68 with `.streamlit/config.toml` and the self-hosted fonts.
+- Explorer and beginner page: Streamlit 1.68 with `.streamlit/config.toml` and the self-hosted fonts; Altair charts on the beginner page.
 - README graphics: SVG banner, figures strip and pipeline diagram drawn in Python with embedded fonts; animations drawn with matplotlib and saved as animated WebP with Pillow.
-- Tests: 32 pytest tests on small synthetic scans, covering the label pivot, Hounsfield units, windows, the patient split, metrics, training, the results summary, the progress bar and the explorer.
+- Tests: 35 pytest tests on small synthetic scans, covering the label pivot, Hounsfield units, windows, the patient split, metrics, training, the results summary, the progress bar, the explorer and the beginner page.
 
 </details>
 

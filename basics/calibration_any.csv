@@ -1,0 +1,21 @@
+source,from,to,slices,with_bleed
+original hospitals,0.0,0.1,9509,174
+original hospitals,0.1,0.2,468,71
+original hospitals,0.2,0.3,241,64
+original hospitals,0.3,0.4,151,46
+original hospitals,0.4,0.5,136,56
+original hospitals,0.5,0.6,115,58
+original hospitals,0.6,0.7,119,67
+original hospitals,0.7,0.8,153,110
+original hospitals,0.8,0.9,190,152
+original hospitals,0.9,1.0,1091,1056
+new hospital,0.0,0.1,1777,6
+new hospital,0.1,0.2,228,5
+new hospital,0.2,0.3,158,7
+new hospital,0.3,0.4,108,8
+new hospital,0.4,0.5,91,20
+new hospital,0.5,0.6,79,13
+new hospital,0.6,0.7,60,22
+new hospital,0.7,0.8,60,26
+new hospital,0.8,0.9,58,30
+new hospital,0.9,1.0,195,181
