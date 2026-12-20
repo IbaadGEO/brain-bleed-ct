@@ -287,8 +287,9 @@ Accessed 18th of December 2026.
 
 </details>
 
-> [!NOTE]
-> This project is **not a medical device**. The RSNA and CT-ICH licences forbid sharing their data, so no scans appear here. Every number and chart traces to the code and outputs in this repository.
+## Notices
+
+This is a learning project and not a medical device. The RSNA and CT-ICH licences forbid sharing their data, so no scans appear here. Every number and chart traces to the code and outputs in this repository.
 
 ## Licence
 

@@ -212,8 +212,6 @@ values. The numbers in steps 2 and 3 come from my test results.
 **Data.** I used RSNA Intracranial Hemorrhage Detection for training and testing at the original hospitals. The scans
 from the new hospital came from CT-ICH on PhysioNet. I've included the full references in the repository.
 
-**Not a medical device.** I built this for research. It hasn't been validated for use in patient care.
-
 **Code.** [github.com/IbaadGEO/brain-bleed-ct](https://github.com/IbaadGEO/brain-bleed-ct)
 """)
 

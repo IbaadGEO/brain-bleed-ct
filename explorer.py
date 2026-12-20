@@ -95,7 +95,6 @@ h1 { text-transform: uppercase; letter-spacing: .1em; }
     table.index = [t.capitalize() for t in SUBTYPES]
     st.table(table)
     st.caption(f"Slice {n} of {len(slices)}. {'Flagged as a bleed' if flag[image] else 'Not flagged'} at 0.5.")
-    st.caption("Not a medical device.")
 
 
 if __name__ == "__main__":
