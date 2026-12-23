@@ -47,7 +47,7 @@ h1 { text-transform: uppercase; letter-spacing: .1em; }
 [data-testid="stImage"] { border: 1px solid rgba(214,222,230,.12); border-radius: 4px; padding: 4px; background: #161c22; }
 </style>""")
     st.title("Brain bleed CT explorer")
-    st.caption("Held-out test patients only. Runs on this computer and is never published.")
+    st.caption("Unseen (test) patients only. The scans are read from a local copy.")
 
     data_dir, run_dir = _default_dirs()
     msg = data_status(data_dir, run_dir)

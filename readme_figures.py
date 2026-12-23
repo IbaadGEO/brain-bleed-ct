@@ -91,8 +91,8 @@ def promise_chart(data, c):
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="B,sans-serif" font-size="21">'
            f'<style>@font-face{{font-family:B;src:url(data:font/woff2;base64,{font})}}</style>'
            f'<rect width="1200" height="560" rx="6" fill="{c["bg"]}"/>'
-           f'<g fill="{c["soft"]}"><text x="30" y="44">Model said</text><text x="210" y="44">Share of those slices that really had a bleed</text>'
-           f'<text x="1000" y="44" text-anchor="end">RSNA</text><text x="1165" y="44" text-anchor="end">new hospital</text>']
+           f'<g fill="{c["soft"]}"><text x="30" y="44">Predicted</text><text x="210" y="44">Slices with a bleed (%)</text>'
+           f'<text x="1000" y="44" text-anchor="end">RSNA</text><text x="1165" y="44" text-anchor="end">CT-ICH</text>']
     for pct in (0, 25, 50, 75, 100):
         out.append(f'<path d="M{x(pct)} 66V486" stroke="{c["line"]}"/><text x="{x(pct)}" y="514" text-anchor="middle" font-size="18">{pct}%</text>')
     out.append("</g>")
@@ -107,9 +107,9 @@ def promise_chart(data, c):
                    f'<circle cx="{x(b):.1f}" cy="{y}" r="7" fill="{c["bg"]}" stroke="{c["ink"]}" stroke-width="3"/>'
                    f'<text x="1000" y="{y + 7}" text-anchor="end" fill="{c["ink"]}">{old[0]:,} of {old[1]:,}</text>'
                    f'<text x="1165" y="{y + 7}" text-anchor="end" fill="{c["ink"]}">{new[0]:,} of {new[1]:,}</text>')
-    out.append(f'<g fill="{c["soft"]}" font-size="19"><rect x="30" y="530" width="26" height="16" fill="{c["said"]}" opacity=".5"/><text x="66" y="545">what the model said</text>'
+    out.append(f'<g fill="{c["soft"]}" font-size="19"><rect x="30" y="530" width="26" height="16" fill="{c["said"]}" opacity=".5"/><text x="66" y="545">predicted range</text>'
                f'<circle cx="262" cy="538" r="8" fill="{c["old"]}"/><text x="280" y="545">RSNA test patients</text>'
-               f'<circle cx="470" cy="538" r="7" fill="none" stroke="{c["ink"]}" stroke-width="3"/><text x="488" y="545">new hospital (CT-ICH)</text></g></svg>')
+               f'<circle cx="470" cy="538" r="7" fill="none" stroke="{c["ink"]}" stroke-width="3"/><text x="488" y="545">second hospital (CT-ICH)</text></g></svg>')
     return "".join(out)
 
 
