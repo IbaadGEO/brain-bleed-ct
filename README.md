@@ -1,97 +1,28 @@
-<div align="center">
+# Brain Bleed CT
 
-<img src="docs/media/banner.svg" width="100%" alt="Brain Bleed CT: six bleed outputs from a ResNet-50, tested on unseen (test) patients. Behind the title, the three contrast windows used as input channels, drawn as grey level against Hounsfield units: brain 40/80, blood 80/200 and soft tissue 40/380.">
+<img src="docs/media/window.webp" width="100%" alt="An artificial head slice while the contrast window narrows from 2,000 to 80 Hounsfield units. At 2,000, blood and brain differ by 4 of 255 grey levels and the bleed can't be seen. At 80 they differ by 92 and a pale crescent appears on the left.">
 
-![Python 3.13](https://img.shields.io/badge/Python-3.13-56c7b8?style=flat-square&labelColor=161c22) ![PyTorch 2.14](https://img.shields.io/badge/PyTorch-2.14-56c7b8?style=flat-square&labelColor=161c22) ![ResNet-50](https://img.shields.io/badge/model-ResNet--50-56c7b8?style=flat-square&labelColor=161c22) ![Streamlit 1.68](https://img.shields.io/badge/Streamlit-1.68-56c7b8?style=flat-square&labelColor=161c22) [![Data: RSNA ICH, non-commercial](https://img.shields.io/badge/data-RSNA_ICH_non--commercial-8b949a?style=flat-square&labelColor=161c22)](DATA-LICENCES.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-8b949a?style=flat-square&labelColor=161c22)](LICENSE)
+This head is artificial, and there is a bleed in it the whole time. You can only see it once the contrast window is narrow enough, so I wanted to know how much the window matters to a model.
 
-**[The basics, explained ↗](https://brain-bleed-basics.streamlit.app)** · **[The question](#the-question)** · **[Results](#results)** · **[Another hospital](#testing-the-models-on-scans-from-another-hospital)** · **[Charts](#charts)** · **[The explorer](#the-explorer)** · **[Run it](#run-it)**
+I trained a ResNet-50 to find bleeds on CT slices, and to name five types, once with a single window and once with three. Then I tested both on scans from a hospital in another country. Changing hospital did far more damage than changing the windows.
 
-<img src="docs/media/glance.svg" width="100%" alt="At a glance: 300 unseen test patients (12,173 slices); AUC 0.966 for any bleed with three windows over 2 seeds; weighted log loss 0.0951 for three windows against 0.0991 for the brain window only; only 42 epidural test slices, with an AUC interval of 0.45 to 0.97.">
+**[Move the window yourself](https://brain-bleed-basics.streamlit.app)**, or skip to [the other hospital](#the-other-hospital), [the windows](#one-window-or-three) or [running it](#run-it).
 
-</div>
-
-<div align="center">
-
-<img src="runs/2026-12-18/auc_by_subtype.png" width="100%" alt="Bar chart of test AUC for each of the six outputs, three windows against the brain window only, with 95% patient-bootstrap intervals. The two inputs are close on every output; epidural has by far the widest interval.">
-
-<sub>I averaged the AUC for each output across two seeds. The bars are close together. The wide 95% interval for epidural bleeds is the one I'd be most cautious about, as I only had 42 positive test slices.</sub>
-
-</div>
-
-## The question
-
-If I take the same CT slice and change the contrast, how much difference does that actually make to the model?
-
-I used a ResNet-50 pretrained on colour photographs, so I had three input channels to work with. For one version I copied the brain window into all three. For the other I gave it three views of the same slice, one each for brain, blood and soft tissue. I then tested both versions on unseen (test) patients.
-
-The reason I tried this comes down to the range of values in a CT scan. Air is around −1,000 Hounsfield units (HU) and bone can be over 1,000 HU. Fresh blood and brain tissue can be just a few tens of HU apart. Changing the window changes how clearly you can see that difference.
-
-### The scans I used
-
-I randomly selected 2,000 patients from the RSNA 2019 training set. That gave me 81,458 slices. The full dataset contains 874,035 images from 25,312 examinations across Stanford, the Federal University of São Paulo and Thomas Jefferson University Hospital (Flanders et al., 2020).
-
-More than 60 volunteer neuroradiologists labelled the images. For each slice I asked the model to predict whether there was a bleed at all, alongside a separate prediction for each of the five types listed below. Around 85% of slices had no bleed, so a model could get roughly 85% accuracy just by saying no every time.
+## The other hospital
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/flow-dark.svg">
-  <img src="docs/media/flow-light.svg" width="100%" alt="The pipeline: a CT slice is converted from DICOM to Hounsfield units; three windows (brain 40/80, blood 80/200, soft tissue 40/380) become the three input channels of a 256 by 256 image; a ResNet-50 with ImageNet weights gives six outputs (any bleed and five types), each through its own sigmoid; each output is scored with log loss and AUC.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/promise-dark.svg">
+  <img src="docs/media/promise-light.svg" width="100%" alt="For each ten-point band of predicted probability, the share of slices that really had a bleed. On RSNA test patients the share sits in or just below the predicted band. At the new hospital it is far lower: 13 of 79 slices scored 50 to 60%, 22 of 60 scored 60 to 70% and 26 of 60 scored 70 to 80% had a bleed.">
 </picture>
 
-<div align="center">
+Take the row where the model said 70 to 80%. Among the RSNA test patients, 110 of 153 of those slices had a bleed. At the new hospital it was 26 of 60. The counts are from the three-window model, seed 0.
 
-<img src="docs/media/windows.webp" width="100%" alt="A Hounsfield-unit value sweeps from -200 to 260 along the axis. Three curves show the grey level each window gives it, and three swatches show that grey: the brain window goes from black to white between 0 and 80 HU, the blood window between -20 and 180, the soft-tissue window between -150 and 230.">
+AUC hides this completely. For any bleed, the three-window model scored 0.966 on RSNA and 0.967 on CT-ICH, because it still ranked the slices in the right order. Its percentages were what stopped being true. Weighted log loss rose from 0.0951 to 0.1318 with three windows and from 0.0991 to 0.1512 with one. For subarachnoid and subdural bleeds, even giving every slice the training average did better. I'd want to recalibrate the model before using its percentages on this dataset.
 
-<sub>Follow the same HU value across all three windows. The brain window goes from black to white between 0 and 80 HU. The other two cover a wider range, so the same small change within that interval is less obvious. I made this animation using the window formula alone.</sub>
+CT-ICH covers 75 patients with head injuries at Al Hilla Teaching Hospital in Iraq in 2018, labelled by two radiologists (Hssayeni et al., 2020). Of its 2,814 slices, 318 showed a bleed. I ran all four trained models on it with no retraining.
 
-</div>
-
-### How I compared them
-
-I split the data by `PatientID` and added a test to check that each patient only appeared in one set. Otherwise the model could train on one slice and get tested on the slice right next to it.
-
-| Split | How I used it |
-|---|---|
-| Training | 1,400 patients (56,717 slices). I trained both versions with seeds 0 and 1 using AdamW, a one-cycle learning rate, flips and small rotations. |
-| Validation | 300 patients. For each run I kept the epoch with the lowest validation log loss. |
-| Test | 300 patients (12,173 slices, including 1,854 with a bleed). I scored each model once after training. |
-
-I measured how well each output ranked positive slices above negative ones (AUC) and how well the predicted probabilities matched the labels (log loss). For a baseline I gave every slice the same probability, equal to the proportion of positives in training for that output. The competition's weighted log loss counts the prediction for any bleed twice.
-
-I ran three epochs per seed to keep training to about an hour on my GPU. Each prediction uses a single slice, so the model can't see what's happening immediately above or below it.
-
-## Results
-
-I've shown the mean AUC ± standard deviation across the two seeds. For the 95% intervals in brackets, I took the weaker seed and resampled whole test patients 1,000 times. The [full results](runs/2026-12-18/results.md) include the counts and log losses.
-
-| Output | Test positives | Three windows | Brain window only |
-|---|---|---|---|
-| Any bleed | 1,854 | 0.966 ± 0.001 [0.953, 0.976] | 0.962 ± 0.001 [0.950, 0.974] |
-| Epidural | 42 | 0.814 ± 0.014 [0.453, 0.971] | 0.837 ± 0.011 [0.564, 0.960] |
-| Intraparenchymal | 681 | 0.979 ± 0.000 [0.971, 0.986] | 0.979 ± 0.001 [0.973, 0.987] |
-| Intraventricular | 535 | 0.985 ± 0.000 [0.976, 0.991] | 0.985 ± 0.001 [0.977, 0.989] |
-| Subarachnoid | 781 | 0.960 ± 0.001 [0.949, 0.971] | 0.958 ± 0.000 [0.945, 0.970] |
-| Subdural | 769 | 0.940 ± 0.003 [0.909, 0.961] | 0.931 ± 0.004 [0.896, 0.952] |
-
-> [!IMPORTANT]
-> **Three windows gave me a small improvement overall.** Weighted log loss fell from 0.0991 ± 0.0021 to 0.0951 ± 0.0007. For any bleed, AUC went from 0.962 to 0.966. The biggest increase was for subdural bleeds, from 0.931 to 0.940.
-
-The intraparenchymal and intraventricular scores were identical to three decimal places. Epidural went the other way. With only 42 positive slices, the three-window AUC interval ran from about 0.45 to 0.97. The intervals overlap for all six outputs, and the table doesn't give an interval for the difference itself. I'd need more evidence to say how consistently three windows would help.
-
-All six outputs beat their log loss baselines. For any bleed, the three-window model brought the loss down from 0.427 to 0.147. For epidural bleeds it barely changed, from 0.0236 to 0.0216. Validation loss was still falling at epoch 3 in all four runs, so I'd also want to see what happens with longer training.
-
-<div align="center">
-
-<img src="docs/media/threshold.webp" width="100%" alt="The threshold on the any-bleed probability sweeps from 0.05 to 0.95 and back. Curves show the share of bleeding slices caught and clean slices wrongly flagged for both inputs, and counts update beside them. At 0.5, three windows catch 1,443 of 1,854 bleeding slices and flag 225 of 10,319 clean ones; the brain window alone catches 1,431 and flags 271.">
-
-<sub>At a threshold of 0.5, three windows picked up 1,443 of the 1,854 positive slices and flagged 225 of the 10,319 negative ones. The brain window alone picked up 1,431 and flagged 271. That's 12 extra detections and 46 fewer false alarms on these slices. I used the same seeds as for the intervals above.</sub>
-
-</div>
-
-## Testing the models on scans from another hospital
-
-I then ran all four models on CT-ICH without retraining them. These scans came from 75 patients with head injuries at Al Hilla Teaching Hospital in Iraq in 2018. Two radiologists labelled each slice (Hssayeni et al., 2020). Of the 2,814 slices, 318 showed a bleed. The patients, scanners and radiologists were all different from those in RSNA.
-
-I've put the original three-window result in the last column so you can compare the two datasets directly. The CT-ICH columns show mean AUC ± standard deviation across two seeds and 95% patient-bootstrap intervals. The [CT-ICH results](runs/2026-12-18/ctich/results.md) include counts and log losses.
+<details>
+<summary>AUC for each bleed type at the new hospital</summary>
 
 | Output | Positives | Three windows | Brain window only | Three windows on RSNA test |
 |---|---|---|---|---|
@@ -102,26 +33,43 @@ I've put the original three-window result in the last column so you can compare 
 | Subarachnoid | 18 | 0.940 ± 0.008 [0.898, 0.975] | 0.943 ± 0.008 [0.889, 0.969] | 0.960 |
 | Subdural | 56 | 0.959 ± 0.001 [0.872, 0.990] | 0.935 ± 0.010 [0.834, 0.985] | 0.940 |
 
-> [!IMPORTANT]
-> **Looking at AUC alone, I'd have missed the main difference between the two datasets.** The three-window model scored 0.967 for any bleed on CT-ICH and 0.966 on RSNA. But in the groups where it predicted a 50–80% chance of a bleed, only about 15–45% of slices actually showed one.
-
-You can see that overestimation in the calibration chart below. Weighted log loss rose from 0.0951 to 0.1318 with three windows and from 0.0991 to 0.1512 with one. For subarachnoid and subdural bleeds, even using the training prevalence for every slice gave a lower log loss. I'd want to recalibrate the probabilities for this dataset.
-
-Three windows had a higher AUC for any bleed, epidural, intraventricular and subdural bleeds. Again, the intervals overlap. The mix of cases also changed quite a bit. CT-ICH had 173 epidural slices compared with 42 in the RSNA test set, but only 18 subarachnoid and 24 intraventricular slices.
-
-<details>
-<summary><b>Show the calibration chart for this hospital</b></summary>
-
-<img src="runs/2026-12-18/ctich/calibration_any.png" width="60%" alt="Calibration chart for any bleed on the CT-ICH patients: mean predicted probability against the observed rate in ten bins, for both inputs. Both lines fall well below the diagonal between 0.4 and 0.9, meeting it again near 1.">
-
-<sub>I grouped the predictions into ten bins and plotted the average prediction against the proportion of slices with a bleed. Both curves drop below the diagonal in the middle. I generated this with `summarize.py` using predictions and labels only.</sub>
+Mean AUC ± standard deviation across two seeds, with 95% patient-bootstrap intervals. The mix of cases is different too: 173 epidural slices against 42 in the RSNA test set, but only 18 subarachnoid and 24 intraventricular. Counts and log losses are in the [CT-ICH results](runs/2026-12-18/ctich/results.md).
 
 </details>
 
-## Charts
+## One window or three
+
+A CT scan runs from about −1,000 Hounsfield units (HU) for air to over 1,000 for bone. Fresh blood and brain tissue can be a few tens of HU apart. A ResNet-50 pretrained on colour photographs has three input channels, so I could copy the brain window into all three, or give it three windows of the same slice: brain (level 40, width 80), blood (80, 200) and soft tissue (40, 380).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/auc-dark.svg">
+  <img src="docs/media/auc-light.svg" width="100%" alt="Dot chart of test AUC for the six outputs, three windows against the brain window only, with 95% patient-bootstrap intervals. The two sit almost on top of each other for every output. Epidural, with 42 positive slices, has by far the widest intervals, from about 0.45 to 0.97 with three windows.">
+</picture>
+
+Three windows helped a little. Weighted log loss fell from 0.0991 ± 0.0021 to 0.0951 ± 0.0007, and the largest AUC gain was for subdural bleeds, from 0.931 to 0.940. Epidural bleeds went the other way, on only 42 positive slices. The intervals overlap for all six outputs, so I'd need more evidence to say how consistently three windows would help.
+
+At a threshold of 0.5, three windows caught 1,443 of the 1,854 positive slices and wrongly flagged 225 of the 10,319 clean ones. The brain window alone caught 1,431 and flagged 271.
 
 <details>
-<summary><b>Show the ROC curves and the calibration chart</b></summary>
+<summary>AUC for each bleed type on the RSNA test patients</summary>
+
+| Output | Test positives | Three windows | Brain window only |
+|---|---|---|---|
+| Any bleed | 1,854 | 0.966 ± 0.001 [0.953, 0.976] | 0.962 ± 0.001 [0.950, 0.974] |
+| Epidural | 42 | 0.814 ± 0.014 [0.453, 0.971] | 0.837 ± 0.011 [0.564, 0.960] |
+| Intraparenchymal | 681 | 0.979 ± 0.000 [0.971, 0.986] | 0.979 ± 0.001 [0.973, 0.987] |
+| Intraventricular | 535 | 0.985 ± 0.000 [0.976, 0.991] | 0.985 ± 0.001 [0.977, 0.989] |
+| Subarachnoid | 781 | 0.960 ± 0.001 [0.949, 0.971] | 0.958 ± 0.000 [0.945, 0.970] |
+| Subdural | 769 | 0.940 ± 0.003 [0.909, 0.961] | 0.931 ± 0.004 [0.896, 0.952] |
+
+Mean AUC ± standard deviation across two seeds. For the 95% intervals I took the weaker seed and resampled whole test patients 1,000 times. All six outputs beat a baseline that gives every slice the training average: for any bleed, log loss went from 0.427 to 0.147, but for epidural it barely moved, from 0.0236 to 0.0216. Counts and log losses are in the [full results](runs/2026-12-18/results.md).
+
+</details>
+
+<details>
+<summary>Every threshold, ROC curves and calibration on RSNA</summary>
+
+<img src="docs/media/threshold.webp" width="100%" alt="The threshold on the any-bleed probability sweeps from 0.05 to 0.95 and back. Curves show the share of bleeding slices caught and clean slices wrongly flagged for both inputs, and counts update beside them. At 0.5, three windows catch 1,443 of 1,854 bleeding slices and flag 225 of 10,319 clean ones; the brain window alone catches 1,431 and flags 271.">
 
 <table>
 <tr>
@@ -130,29 +78,30 @@ Three windows had a higher AUC for any bleed, epidural, intraventricular and sub
 </tr>
 </table>
 
-<sub>I used `summarize.py` and `observatory.mplstyle` to plot the test results. Neither chart contains scan images.</sub>
-
 </details>
 
-## The explorer
+## How I tested it
 
-If you're new to CT scans or machine learning, start with **[brain-bleed-basics.streamlit.app](https://brain-bleed-basics.streamlit.app)**. It explains the project with three things you can move: the contrast setting on an artificial head (a circle shows the hidden bleed under your pointer), the alarm level with counts of bleeds caught and false alarms, and how far to trust the model's percentages at the new hospital. It shows no patient scans, only a head drawn from typical CT values and totals from my test results.
+I picked 2,000 patients at random from the RSNA 2019 training set, which gave me 81,458 slices. The full set has 874,035 images from 25,312 examinations at Stanford, the Federal University of São Paulo and Thomas Jefferson University Hospital, labelled by more than 60 volunteer neuroradiologists (Flanders et al., 2020). About 85% of my slices had no bleed, so a model could be roughly 85% accurate by always saying no.
 
-I built a local Streamlit app (`explorer.py`) so I could go back to the slices the model got wrong. You can filter for missed bleeds, then look at the same slice in all three windows and compare each prediction with the radiologists' labels.
+Neighbouring slices look almost the same. I split by `PatientID` and added a test that no patient appears in two sets.
 
-| You choose | You get |
+| Split | How I used it |
 |---|---|
-| A model | Either input at either seed, from the run folder. |
-| What to show | All slices, false positives or false negatives, judged on any bleed at a 0.5 threshold. |
-| A scan and a slice | The slice in all three windows side by side, with each window's level and width. |
-| | A table of the model's six probabilities next to the radiologists' labels, and whether the slice was flagged. |
+| Training | 1,400 patients (56,717 slices). I trained both versions with seeds 0 and 1 using AdamW, a one-cycle learning rate, flips and small rotations. |
+| Validation | 300 patients. For each run I kept the epoch with the lowest validation log loss. |
+| Test | 300 patients (12,173 slices, including 1,854 with a bleed). I scored each model once after training. |
 
-You'll need your own copy of the subset to use it. The licence restricts sharing scan pixels, so I've kept the app local and left out screenshots.
+Each slice goes in at 256 × 256 and comes out as six separate probabilities: any bleed, plus epidural, intraparenchymal, intraventricular, subarachnoid and subdural. The competition's weighted log loss counts any bleed twice. I ran three epochs per seed, about an hour in total, and validation loss was still falling at the end of all four runs.
 
-## Where each part comes from
+## Two ways to explore
+
+[The basics page](https://brain-bleed-basics.streamlit.app) is for anyone new to CT or machine learning. You can move the contrast window, the alarm level and the percentages at the new hospital, all on an artificial head and totals from my test results.
+
+`explorer.py` is the one I used to go back over the model's mistakes. Filter for missed bleeds or false alarms, then see the slice in all three windows next to the six probabilities and the radiologists' labels. It needs your own copy of the scans, because the licence restricts sharing them.
 
 <details>
-<summary><b>Show where each part comes from, with data and font credits</b></summary>
+<summary><b>Sources and credits for each part</b></summary>
 
 | Part | Status | Source |
 |---|---|---|
@@ -163,13 +112,13 @@ You'll need your own copy of the subset to use it. The licence restricts sharing
 | Probabilities for each slice | Model output | this project |
 | Log loss, AUC, weighted log loss and baselines | Computed against the radiologists' labels | `bleedct/metrics.py` |
 | Confidence intervals | Estimated (patient bootstrap) | `bleedct/metrics.py` |
-| Banner window curves | Drawn from the window formula, no data | this project |
+| Head in the opening animation | Artificial, drawn from typical CT values, no patient data | `basics/app.py`, `readme_figures.py` |
 | External test scans (NIfTI) and slice labels | Observed (75 patients, one hospital in Iraq) and reported (two radiologists) | Hssayeni et al. (2020) |
 | Conversion of the external scans to the same 256 × 256 Hounsfield-unit slices | Derived by this project | `prepare_ctich.py` |
 
 All scans and labels are from the RSNA Intracranial Hemorrhage Detection dataset (RSNA, ASNR and MD.ai, 2019), used under its non-commercial licence. The external test scans and labels are from CT-ICH (Hssayeni, 2020) on PhysioNet, used under the PhysioNet Restricted Health Data License 1.5.0. None of the data, the converted subset or the trained weights is in this repository; see [DATA-LICENCES.md](DATA-LICENCES.md). README media are this project's own charts, diagrams and animations, exported as PNG, SVG and animated WebP. No figures or outputs from other authors are reproduced.
 
-Fonts are stored in `static/fonts/`, each with its SIL Open Font License 1.1 file: [Manrope](https://github.com/sharanda/manrope) (The Manrope Project Authors), [Barlow Semi Condensed](https://github.com/jpt/barlow) (The Barlow Project Authors) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (The JetBrains Mono Project Authors). The banner and figures strip embed Barlow Semi Condensed and JetBrains Mono.
+Fonts are stored in `static/fonts/`, each with its SIL Open Font License 1.1 file: [Manrope](https://github.com/sharanda/manrope) (The Manrope Project Authors), [Barlow Semi Condensed](https://github.com/jpt/barlow) (The Barlow Project Authors) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (The JetBrains Mono Project Authors). The README figures embed Barlow Semi Condensed.
 
 </details>
 
@@ -240,6 +189,7 @@ CT-ICH needs a free PhysioNet account and a signed data use agreement at physion
 | `bleedct/plots.py`, `observatory.mplstyle` | results charts and their style |
 | `prepare_ctich.py`, `external_test.py` | conversion of the CT-ICH scans, and scoring trained models on them |
 | `run_experiments.py`, `summarize.py`, `progress.py`, `explorer.py` | entry points |
+| `readme_figures.py` | the opening animation, the calibration chart and the AUC chart |
 | `basics/app.py`, `basics/build_tables.py` | the public beginner page, and the totals it reads (`python basics/build_tables.py runs/my_run`) |
 
 ### Limitations
@@ -258,7 +208,7 @@ CT-ICH needs a free PhysioNet account and a signed data use agreement at physion
 - Data: pydicom 3.0 reads the DICOM headers and pixels on Kaggle; nibabel 5.5 reads the CT-ICH NIfTI scans; NumPy and pandas handle the arrays and labels.
 - Evaluation and plots: scikit-learn for AUC and the patient split, project-specific log loss and patient bootstrap, matplotlib with `observatory.mplstyle`.
 - Explorer and beginner page: Streamlit 1.68 with `.streamlit/config.toml` and the self-hosted fonts; Altair charts on the beginner page.
-- README graphics: SVG banner, figures strip and pipeline diagram drawn in Python with embedded fonts; animations drawn with matplotlib and saved as animated WebP with Pillow.
+- README graphics: `readme_figures.py` draws the calibration and AUC charts as SVG and the opening animation with Pillow; the threshold animation uses matplotlib.
 - Tests: 35 pytest tests on small synthetic scans, covering the label pivot, Hounsfield units, windows, the patient split, metrics, training, the results summary, the progress bar, the explorer and the beginner page.
 
 </details>
@@ -289,7 +239,7 @@ Accessed 18th of December 2026.
 
 ## Notices
 
-This is a learning project and not a medical device. The RSNA and CT-ICH licences forbid sharing their data, so no scans appear here. Every number and chart traces to the code and outputs in this repository.
+This is a learning project. The RSNA and CT-ICH licences forbid sharing their data, so no scans appear here. Every number and chart traces to the code and outputs in this repository.
 
 ## Licence
 
