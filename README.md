@@ -212,7 +212,7 @@ CT-ICH needs a free PhysioNet account and a signed data use agreement at physion
 | `bleedct/plots.py`, `observatory.mplstyle` | results charts and their style |
 | `prepare_ctich.py`, `external_test.py` | conversion of the CT-ICH scans, and scoring trained models on them |
 | `run_experiments.py`, `summarize.py`, `progress.py`, `explorer.py` | entry points |
-| `readme_figures.py` | the opening animation, the calibration chart and the AUC chart |
+| `readme_figures.py` | the opening animation, the threshold animation, the calibration chart and the AUC chart |
 | `basics/app.py`, `basics/build_tables.py` | the live page, and the totals it reads (`python basics/build_tables.py runs/my_run`) |
 
 </details>

@@ -60,13 +60,13 @@ def threshold_animation():
     frames = []
     with plt.style.context(HERE / "observatory.mplstyle"):
         fig, ax = plt.subplots(figsize=(12, 4.8), dpi=100)
-        fig.subplots_adjust(left=0.07, right=0.55, top=0.95, bottom=0.14)
+        fig.subplots_adjust(left=0.07, right=0.55, top=0.82, bottom=0.14)
         for name, (label, colour) in styles.items():
             x = sorted(data[name])
             ax.plot(x, [100 * data[name][t][0] / data[name][t][1] for t in x], color=colour, lw=2.2, label=f"{label}: detected")
             ax.plot(x, [100 * data[name][t][2] / data[name][t][3] for t in x], color=colour, lw=2, ls="--", label=f"{label}: false alarms")
         ax.set(xlim=(0, 1), ylim=(0, 102), xlabel="Alarm threshold", ylabel="Test slices (%)")
-        ax.legend(loc="center left", bbox_to_anchor=(0.02, 0.42), fontsize=11)
+        ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.01), ncols=2, fontsize=11)
         cursor = ax.axvline(0.5, color="#e8e4da", lw=1.5)
         title = fig.text(0.6, 0.85, "", fontsize=20)
         rows = {}
