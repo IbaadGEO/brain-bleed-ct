@@ -136,7 +136,7 @@ Three windows had a higher AUC for any bleed, epidural, intraventricular and sub
 
 ## The explorer
 
-If you're new to CT scans or machine learning, start with **[brain-bleed-basics.streamlit.app](https://brain-bleed-basics.streamlit.app)**. It explains the project with three things you can move: the contrast setting on an artificial head, the alarm level with counts of bleeds caught and false alarms, and how far to trust the model's percentages at the new hospital. It shows no patient scans, only a head drawn from typical CT values and totals from my test results.
+If you're new to CT scans or machine learning, start with **[brain-bleed-basics.streamlit.app](https://brain-bleed-basics.streamlit.app)**. It explains the project with three things you can move: the contrast setting on an artificial head (a circle shows the hidden bleed under your pointer), the alarm level with counts of bleeds caught and false alarms, and how far to trust the model's percentages at the new hospital. It shows no patient scans, only a head drawn from typical CT values and totals from my test results.
 
 I built a local Streamlit app (`explorer.py`) so I could go back to the slices the model got wrong. You can filter for missed bleeds, then look at the same slice in all three windows and compare each prediction with the radiologists' labels.
 

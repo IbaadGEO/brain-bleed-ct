@@ -1,14 +1,13 @@
 // Moving diagrams for basics/app.py (st.components.v2). Every number drawn comes from the Python side.
 const C = {
   bg: "#161c22", line: "rgba(214,222,230,0.12)", faint: "rgba(214,222,230,0.06)", text: "#e8e4da",
-  muted: "#8b949a", teal: "#56c7b8", yellow: "#f2c94c", violet: "#9b7cf2", off: "#2b333b",
+  muted: "#a9b2b9", teal: "#56c7b8", yellow: "#f2c94c", violet: "#9b7cf2", off: "#2b333b",
 };
 const MONO = '"JetBrains Mono", monospace', BODY = "Manrope, sans-serif", HEAD = '"Barlow Semi Condensed", sans-serif';
 const NARROW = 560;
 
 const clamp = (u, a = 0, b = 1) => Math.max(a, Math.min(b, u));
 const ease = (u) => { u = clamp(u); return u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; };
-const lerp = (a, b, u) => a + (b - a) * u;
 
 function txt(ctx, s, x, y, { font = `12px ${BODY}`, color = C.text, align = "left", base = "middle" } = {}) {
   ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, x, y);
@@ -19,7 +18,6 @@ function line(ctx, pts, color, lw = 1.5) {
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke();
 }
-function grey(hu, level, width) { return Math.round(clamp((hu - (level - width / 2)) / width) * 255); }
 function dotGrid(ctx, x, y, size, lit, colour) {  // 10 x 10, one dot per 1 in 100
   const step = size / 10, r = step * 0.32;
   for (let i = 0; i < 100; i++) {
@@ -29,57 +27,6 @@ function dotGrid(ctx, x, y, size, lit, colour) {  // 10 x 10, one dot per 1 in 1
 }
 
 const SCENES = {
-  // the artificial head re-windowed live as the contrast moves through the presets
-  window(d) {
-    const n = d.n, seg = 3.2, move = 1.1, off = document.createElement("canvas");
-    off.width = n; off.height = n;
-    const og = off.getContext("2d"), img = og.createImageData(n, n);
-    const at = (t) => {  // current level/width and which preset we are on or heading to
-      const k = Math.min(d.presets.length - 1, Math.floor(t / seg)), u = ease((t - k * seg) / move);
-      const a = d.presets[(k + d.presets.length - 1) % d.presets.length], b = d.presets[k];
-      return { level: lerp(a.level, b.level, k ? u : 1), width: lerp(a.width, b.width, k ? u : 1), p: b, hold: k ? u : 1,
-               settled: t - k * seg > move + 0.4 };
-    };
-    return {
-      duration: seg * d.presets.length,
-      extra: (w) => (w < NARROW ? 190 : 0),
-      draw(ctx, w, h, t) {
-        const s = at(t), nar = w < NARROW, side = nar ? Math.min(w, h) : Math.min(h, w * 0.46);
-        for (let i = 0; i < n * n; i++) {
-          const g = grey(d.hu[i], s.level, s.width); img.data.set([g, g, g, 255], i * 4);
-        }
-        if (s.settled) for (const i of d.edge) img.data.set([242, 201, 76, 255], i * 4);
-        og.putImageData(img, 0, 0);
-        ctx.imageSmoothingEnabled = true; ctx.drawImage(off, nar ? (w - side) / 2 : 0, 0, side, side);
-        // readouts beside (or under) the head, never on it
-        const px = nar ? 0 : side + 28, py = nar ? side + 18 : 14, pw = nar ? w : w - px;
-        txt(ctx, `${s.p.name} setting`, px, py + 8, { font: `600 22px ${HEAD}` });
-        const gb = grey(d.brain, s.level, s.width), gl = grey(d.bleed, s.level, s.width);
-        [["Brain", gb], ["Bleed", gl]].forEach(([name, g], k) => {
-          const x = px + k * 92, y = py + 34;
-          ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(x, y, 80, 44);
-          ctx.strokeStyle = C.line; ctx.strokeRect(x + 0.5, y + 0.5, 79, 43);
-          txt(ctx, `${name} ${g}`, x, y + 58, { font: `12px ${MONO}`, color: C.muted });
-        });
-        txt(ctx, `${Math.abs(gl - gb)} shades apart`, px, py + 112, { font: `600 20px ${HEAD}`,
-            color: Math.abs(gl - gb) < 10 ? C.yellow : C.teal });
-        // the density scale, with the window's grey ramp laid over it
-        const ax = px, aw = Math.min(pw, 340), ay = py + 150, lo = -1000, hi = 1100, X = (v) => ax + (v - lo) / (hi - lo) * aw;
-        const grad = ctx.createLinearGradient(X(s.level - s.width / 2), 0, X(s.level + s.width / 2), 0);
-        grad.addColorStop(0, "#000"); grad.addColorStop(1, "#fff");
-        ctx.fillStyle = "#000"; ctx.fillRect(ax, ay, aw, 14);
-        ctx.fillStyle = grad; ctx.fillRect(clamp(X(s.level - s.width / 2), ax, ax + aw), ay,
-          clamp(X(s.level + s.width / 2), ax, ax + aw) - clamp(X(s.level - s.width / 2), ax, ax + aw), 14);
-        ctx.fillStyle = "#fff"; ctx.fillRect(clamp(X(s.level + s.width / 2), ax, ax + aw), ay, ax + aw - clamp(X(s.level + s.width / 2), ax, ax + aw), 14);
-        ctx.strokeStyle = C.line; ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, 13);
-        for (const [name, v] of [["air", -1000], ["brain and blood", 45], ["bone", 1000]]) {
-          ctx.fillStyle = C.muted; ctx.fillRect(X(v), ay + 16, 1, 6);
-          txt(ctx, name, X(v), ay + 32, { font: `11px ${BODY}`, color: C.muted, align: v < 0 ? "left" : v > 500 ? "right" : "center" });
-        }
-      },
-    };
-  },
-
   // the alarm level sweeps up; the dots and the two curves follow the real test counts
   alarm(d) {
     const n = d.thr.length, sweep = 9;

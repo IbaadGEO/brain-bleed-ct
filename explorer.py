@@ -43,7 +43,7 @@ def app():
     st.set_page_config(page_title="Brain bleed CT explorer", layout="wide")
     st.html("""<style>
 h1 { text-transform: uppercase; letter-spacing: .1em; }
-[data-testid="stCaptionContainer"] { color: #8b949a; }
+[data-testid="stCaptionContainer"] { color: #a9b2b9; opacity: 1; }
 [data-testid="stImage"] { border: 1px solid rgba(214,222,230,.12); border-radius: 4px; padding: 4px; background: #161c22; }
 </style>""")
     st.title("Brain bleed CT explorer")

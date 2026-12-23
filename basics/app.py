@@ -5,6 +5,8 @@ Run: streamlit run basics/app.py
 No patient scan appears here. The head is drawn from numbers (typical CT values), and the counts are totals
 written by basics/build_tables.py from the project's test results.
 """
+import base64
+import io
 from pathlib import Path
 
 import numpy as np
@@ -42,13 +44,42 @@ def phantom(size: int = 256) -> tuple[np.ndarray, np.ndarray]:
 LIVE_CSS = """
 .live { border: 1px solid rgba(214,222,230,.12); border-radius: 4px; padding: 8px; background: #161c22; }
 .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-button { font: 600 12px "Barlow Semi Condensed", sans-serif; text-transform: uppercase; letter-spacing: .12em;
+button { font: 600 14px "Barlow Semi Condensed", sans-serif;
   border-radius: 4px; padding: 4px 12px; cursor: pointer; border: 1px solid rgba(214,222,230,.22); background: none; color: #e8e4da; }
 button.play { background: #56c7b8; color: #0b0f13; border-color: #56c7b8; }
 button:focus-visible { outline: 2px solid #56c7b8; outline-offset: 2px; }
-.cap { font: 13px Manrope, sans-serif; color: #8b949a; margin-left: 4px; }
+.cap { font: 13px Manrope, sans-serif; color: #a9b2b9; margin-left: 4px; }
 canvas { display: block; }
 """
+
+
+LENS_CSS = """
+.lens { max-width: 420px; }
+.view { position: relative; overflow: hidden; border-radius: 4px; cursor: none; touch-action: pan-y; }
+.view:focus-visible { outline: 2px solid #56c7b8; outline-offset: 3px; }
+img { display: block; width: 100%; image-rendering: pixelated; user-select: none; }
+.inside { position: absolute; inset: 0; }
+i { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 2px solid #e8e4da; border-radius: 50%; pointer-events: none; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 8px 0 0; font: 14px Manrope, sans-serif; color: #a9b2b9; }
+.in { color: #e8e4da; }
+"""
+
+
+def data_url(img: np.ndarray) -> str:
+    """A picture as text, so the page can hold it without a file."""
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.fromarray(img).save(out, "PNG")
+    return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+def lens(key, base, inside, **labels):
+    """Two pictures of the same size: a scope that follows the pointer shows the second over the first (lens.js)."""
+    import streamlit.components.v2 as components
+
+    component = components.component("bleed_lens", js=(HERE / "lens.js").read_text(encoding="utf-8"), css=LENS_CSS)
+    component(key=key, data={"base": data_url(base), "inside": data_url(inside), **labels})
 
 
 def live(st, key, scene, height, caption, **data):
@@ -74,16 +105,14 @@ def dots(n_on: int, colour: str) -> str:
 
 def step_contrast(st):
     st.subheader("1. Can you still see the bleed?")
-    st.write("Try switching between the Brain and Bone settings. The bleed stays in exactly the same place, so why "
-             "is it harder to see? CT values range from around −1,000 for air to +1,000 for bone. In this example, "
+    st.write("Move the circle over the left side of the head. The bleed is there at both settings, so why can you only "
+             "see it inside the circle? CT values range from around −1,000 for air to +1,000 for bone. In this example, "
              "brain tissue is at 33 and fresh blood is at 62. How different they look depends on how much of that "
              "range we fit into 256 shades of grey.")
     hu, bleed = phantom()
-    small, small_bleed = hu[::2, ::2], bleed[::2, ::2]
-    live(st, "live_window", "window", 300, "Here's the same slice with each contrast setting.",
-         n=small.shape[0], hu=np.round(small).astype(int).ravel().tolist(),
-         edge=np.flatnonzero(outline(small_bleed)).tolist(), brain=BRAIN_HU, bleed=BLEED_HU,
-         presets=[{"name": k, "level": v[0], "width": v[1]} for k, v in PRESETS.items()])
+    lens("lens_window", window(hu, *PRESETS["Bone"]), window(hu, *PRESETS["Brain"]), base_label="Bone setting",
+         inside_label="Brain setting", base_alt="Head slice with the Bone setting",
+         inside_alt="The same slice with the Brain setting", x=0.62, y=0.4)  # starts away from the bleed, to be found
     st.markdown("**Adjust the contrast**")
     if "level" not in st.session_state:
         st.session_state.level, st.session_state.width = PRESETS["Soft tissue"]
@@ -220,6 +249,7 @@ def app():
     import streamlit as st
 
     st.set_page_config(page_title="Brain bleed CT: the basics", layout="centered")
+    st.html('<style>[data-testid="stCaptionContainer"] { color: #a9b2b9; opacity: 1; }</style>')  # Streamlit fades captions too far to read
     st.navigation([st.Page(basics_page, title="The basics", default=True),
                    st.Page(notices_page, title="Notices", url_path="notices")], position="top").run()
 
