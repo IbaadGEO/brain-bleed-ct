@@ -8,7 +8,7 @@ The MIT licence in `LICENSE` covers the code only. The scans and labels come fro
 | The 2,000-patient subset made by `kaggle/prepare_subset.py` (`data/subset/`) | Not included (git-ignored) | Same as above. It is a converted copy of part of the data, so it stays on the computer that made it |
 | Trained model weights and test predictions (`runs/*/checkpoints/`, `runs/*/test_preds.npz`) | Not included (git-ignored) | Not published, to stay clearly inside the no-redistribution term |
 | Results tables and charts (`results.md` and the `.png` charts) | Included | Summary numbers computed from the data. No scan images appear in them |
-| README graphics in `docs/media/` (banner, figures strip, pipeline diagram, animations) | Included | Drawn by this project from the window formula and summary counts of test predictions. No scan pixels are used |
+| README graphics in `docs/media/` (charts and animations) | Included | Drawn by this project from the window formula and summary counts of test predictions. No scan pixels are used |
 | CT-ICH head CT scans (NIfTI), bleed outlines and slice labels | Not included. Available at physionet.org/content/ct-ich/ to anyone with a PhysioNet account who signs its data use agreement | PhysioNet Restricted Health Data License 1.5.0: research use only, no attempt to identify anyone, no sharing of access to the data, and code from any publication shared openly |
 | The converted CT-ICH slices made by `prepare_ctich.py` | Not included (git-ignored) | Same as above |
 | External test predictions (`runs/*/ctich/*/test_preds.npz`) | Not included (git-ignored) | Kept private with the other predictions |
