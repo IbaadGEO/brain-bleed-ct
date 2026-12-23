@@ -1,4 +1,4 @@
-"""Draw the README figures: the simulated head as the contrast window narrows, promised against observed bleed rates, and AUC."""
+"""Draw the README figures: the simulated head as the contrast window narrows, the alarm threshold, promised against observed bleed rates, and AUC."""
 import base64
 import csv
 import re
@@ -43,6 +43,49 @@ def head_animation():
         frames.append(im)
         times.append(1600 if i in (0, len(sweep) - 1) else 70)
     frames[0].save(MEDIA / "window.webp", save_all=True, append_images=frames[1:], duration=times, loop=0, quality=82)
+
+
+def threshold_animation():
+    """Bleeds detected and false alarms on the RSNA test slices as the alarm threshold moves."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    data = {}
+    with open(HERE / "basics/threshold_any.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            data.setdefault(r["input"], {})[round(float(r["threshold"]), 2)] = [int(r[k]) for k in ("caught", "bleeds", "flagged", "clean")]
+    styles = {"three windows": ("Three windows", "#f2c94c"), "brain window only": ("Brain window only", "#56c7b8")}
+    up = [round(0.05 + 0.03 * i, 2) for i in range(31)]
+    sweep = up[15:] + up[-2::-1] + up[1:15]  # starts and ends at 0.5, the threshold used in the results
+    frames = []
+    with plt.style.context(HERE / "observatory.mplstyle"):
+        fig, ax = plt.subplots(figsize=(12, 4.8), dpi=100)
+        fig.subplots_adjust(left=0.07, right=0.55, top=0.95, bottom=0.14)
+        for name, (label, colour) in styles.items():
+            x = sorted(data[name])
+            ax.plot(x, [100 * data[name][t][0] / data[name][t][1] for t in x], color=colour, lw=2.2, label=f"{label}: detected")
+            ax.plot(x, [100 * data[name][t][2] / data[name][t][3] for t in x], color=colour, lw=2, ls="--", label=f"{label}: false alarms")
+        ax.set(xlim=(0, 1), ylim=(0, 102), xlabel="Alarm threshold", ylabel="Test slices (%)")
+        ax.legend(loc="center left", bbox_to_anchor=(0.02, 0.42), fontsize=11)
+        cursor = ax.axvline(0.5, color="#e8e4da", lw=1.5)
+        title = fig.text(0.6, 0.85, "", fontsize=20)
+        rows = {}
+        for k, (name, (label, colour)) in enumerate(styles.items()):
+            y = 0.67 - 0.33 * k
+            fig.text(0.6, y, label, fontsize=15, color=colour)
+            rows[name] = [fig.text(0.6, y - 0.09 * (j + 1), "", fontsize=13) for j in (0, 1)]
+        for t in sweep:
+            cursor.set_xdata([t, t])
+            title.set_text(f"Threshold {t:.2f}")
+            for name, (a, b) in rows.items():
+                hit, bleeds, false, clean = data[name][t]
+                a.set_text(f"Detected {hit:,} of {bleeds:,} slices with a bleed")
+                b.set_text(f"False alarms on {false:,} of {clean:,} without")
+            fig.canvas.draw()
+            frames.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy()))
+        plt.close(fig)
+    times = [2200 if i == 0 else 700 if t in (0.05, 0.95) else 110 for i, t in enumerate(sweep)]
+    frames[0].save(MEDIA / "threshold.webp", save_all=True, append_images=frames[1:], duration=times, loop=0, quality=85)
 
 
 def bands():
@@ -115,6 +158,7 @@ def promise_chart(data, c):
 
 if __name__ == "__main__":
     head_animation()
+    threshold_animation()
     for name, colours in THEMES.items():
         (MEDIA / f"promise-{name}.svg").write_text(promise_chart(bands(), colours), encoding="utf-8")
         (MEDIA / f"auc-{name}.svg").write_text(auc_chart(aucs(), colours), encoding="utf-8")
